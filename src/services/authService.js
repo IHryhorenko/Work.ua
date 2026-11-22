@@ -1,13 +1,34 @@
+
 import { apiRequest } from './api';
 
 // Збереження токенів після авторизації
 function saveTokens(data) {
-  if (data?.accessToken) {
-    localStorage.setItem('accessToken', data.accessToken);
+  const responseData =
+    data?.data ||
+    data?.user ||
+    data;
+
+  const accessToken =
+    data?.accessToken ||
+    data?.token ||
+    data?.access_token ||
+    responseData?.accessToken ||
+    responseData?.token;
+
+  const refreshToken =
+    data?.refreshToken ||
+    data?.refresh_token ||
+    responseData?.refreshToken ||
+    responseData?.refresh_token;
+
+  if (!accessToken) {
+    throw new Error('Сервер не повернув access token.');
   }
 
-  if (data?.refreshToken) {
-    localStorage.setItem('refreshToken', data.refreshToken);
+  localStorage.setItem('accessToken', accessToken);
+
+  if (refreshToken) {
+    localStorage.setItem('refreshToken', refreshToken);
   }
 }
 
@@ -15,7 +36,10 @@ function saveTokens(data) {
 export async function login(email, password) {
   const data = await apiRequest('/Auth/login', {
     method: 'POST',
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({
+      email: email.trim(),
+      password,
+    }),
   });
 
   saveTokens(data);
@@ -23,46 +47,44 @@ export async function login(email, password) {
   return data;
 }
 
-// Реєстрація
+// Реєстрація кандидата або роботодавця
 export async function register(email, password, role, details = {}) {
   const isEmployer = role === 'employer';
+
+  const body = {
+    email: email.trim(),
+    password,
+    firstName: details.firstName?.trim() || '',
+    lastName: details.lastName?.trim() || '',
+  };
+
+  if (isEmployer) {
+    body.companyName = details.companyName?.trim() || '';
+    body.companyWebsite = details.companyWebsite?.trim() || '';
+    body.companyDescription = details.companyDescription?.trim() || '';
+
+    if (!body.companyName) {
+      throw new Error('Вкажіть назву компанії.');
+    }
+  }
 
   const endpoint = isEmployer
     ? '/Auth/register/employer'
     : '/Auth/register/candidate';
 
-  const body = isEmployer
-    ? {
-        email,
-        password,
-        firstName: details.firstName,
-        lastName: details.lastName,
-        companyName: details.companyName,
-        companyWebsite: details.companyWebsite || '',
-        companyDescription: details.companyDescription || '',
-      }
-    : {
-        email,
-        password,
-        firstName: details.firstName,
-        lastName: details.lastName,
-      };
-
-  const data = await apiRequest(endpoint, {
+  return apiRequest(endpoint, {
     method: 'POST',
     body: JSON.stringify(body),
   });
-
-  saveTokens(data);
-
-  return data;
 }
 
 // Забули пароль
 export function forgotPassword(email) {
   return apiRequest('/Auth/forgot-password', {
     method: 'POST',
-    body: JSON.stringify({ email }),
+    body: JSON.stringify({
+      email: email.trim(),
+    }),
   });
 }
 
@@ -84,6 +106,20 @@ export function getCurrentUser() {
   });
 }
 
+// Підтвердження пошти
+export function verifyEmail(token) {
+  return Promise.reject(
+    new Error('Підтвердження електронної пошти не реалізовано в backend.')
+  );
+}
+
+// Повторне надсилання листа
+export function resendVerification(email) {
+  return Promise.reject(
+    new Error('Повторне надсилання листа не реалізовано в backend.')
+  );
+}
+
 // Вихід
 export async function logout() {
   const refreshToken = localStorage.getItem('refreshToken');
@@ -99,18 +135,4 @@ export async function logout() {
     localStorage.removeItem('accessToken');
     localStorage.removeItem('refreshToken');
   }
-}
-
-// Підтвердження пошти
-export function verifyEmail() {
-  return Promise.reject(
-    new Error('Email verification is not implemented in the backend.')
-  );
-}
-
-// Повторне надсилання листа
-export function resendVerification() {
-  return Promise.reject(
-    new Error('Email verification is not implemented in the backend.')
-  );
 }

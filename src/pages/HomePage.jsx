@@ -1,14 +1,15 @@
+
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import SiteHeader from '../components/SiteHeader';
 
 export default function HomePage() {
   const [query, setQuery] = useState('');
   const [city, setCity] = useState('');
-
   const navigate = useNavigate();
 
-  const handleSearch = (e) => {
-    e.preventDefault();
+  const handleSearch = (event) => {
+    event.preventDefault();
 
     const params = new URLSearchParams();
 
@@ -26,54 +27,77 @@ export default function HomePage() {
   };
 
   return (
-    <div>
-      <header>
-        <h1 onClick={() => navigate('/')} style={{ cursor: 'pointer' }}>
-          Work.ua
+    <div className="home-page">
+      <SiteHeader />
+
+      <main className="home-hero">
+        <p className="home-kicker">Знайди своє місце</p>
+
+        <h1>
+          Робота, яка <span>надихає</span>
         </h1>
 
-        <nav>
-          <button onClick={() => navigate('/')}>
-            Головна
-          </button>
+        <p className="home-description">
+          Відкривай нові можливості та знаходь роботу своєї мрії разом із JellyJob.
+        </p>
 
-          <button onClick={() => navigate('/profile')}>
-            Мій профіль
-          </button>
+        <form className="home-search" onSubmit={handleSearch}>
+          <input
+            type="text"
+            placeholder="Посада або ключові слова"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
 
-          <button onClick={() => navigate('/create-vacancy')}>
-            Створити вакансію
-          </button>
+          <input
+            type="text"
+            placeholder="Місто"
+            value={city}
+            onChange={(event) => setCity(event.target.value)}
+          />
 
-          <button onClick={() => navigate('/login')}>
+          <button
+            className="pill-button primary-pill"
+            type="submit"
+          >
+            Знайти вакансії
+          </button>
+        </form>
+
+        <div className="home-actions">
+          <button
+            type="button"
+            className="pill-button role-pill"
+            onClick={() => navigate('/login')}
+          >
             Увійти
           </button>
 
-          <button onClick={() => navigate('/register')}>
-            Реєстрація
+          <button
+            type="button"
+            className="pill-button role-pill"
+            onClick={() => navigate('/choose-role')}
+          >
+            Створити акаунт
           </button>
+        </div>
 
-          <button onClick={() => navigate('/employer/reviews')}>
-            Відгуки роботодавця
-          </button>
-
-          <button onClick={() => navigate('/candidate/reviews')}>
-            Історія відгуків
-          </button>
-        </nav>
-      </header>
-
-      <main>
-        <h2>Знайди роботу</h2>
-        
-        <p>
-          Шукай вакансії та знаходь нові можливості для кар'єри
-        </p>
-
-        <button onClick={() => navigate('/jobs')}>
+        <button
+          type="button"
+          onClick={() => navigate('/jobs')}
+        >
           Переглянути всі вакансії
         </button>
       </main>
+
+      <section className="home-about" id="about">
+        <h2>Твоя наступна можливість починається тут</h2>
+
+        <p>
+          JellyJob допомагає кандидатам знаходити роботу,
+          а роботодавцям – талановитих людей.
+        </p>
+      </section>
     </div>
   );
 }

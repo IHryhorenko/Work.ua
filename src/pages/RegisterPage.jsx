@@ -1,38 +1,67 @@
 
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+
 import { register } from '../services/authService';
 import { useNotification } from '../components/NotificationProvider';
 
+import GoogleLoginButton from '../components/GoogleLoginButton';
+import AuthLayout from '../components/AuthLayout';
+
 export default function RegisterPage() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
-
-  const [role, setRole] = useState('candidate');
-
-  const [companyName, setCompanyName] = useState('');
-  const [companyWebsite, setCompanyWebsite] = useState('');
-  const [companyDescription, setCompanyDescription] = useState('');
-
-  const [loading, setLoading] = useState(false);
-
   const navigate = useNavigate();
   const { notify } = useNotification();
 
-  const handleRegister = async (e) => {
-    e.preventDefault();
+  const role = sessionStorage.getItem('registrationRole') || 'candidate';
+  const isEmployer = role === 'employer';
 
-    if (password !== confirmPassword) {
-      notify('Passwords do not match.', 'error');
+  const [form, setForm] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    password: '',
+    confirmPassword: '',
+    companyName: '',
+    companyWebsite: '',
+    companyDescription: '',
+  });
+
+  const [loading, setLoading] = useState(false);
+
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+
+    setForm((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
+  };
+
+  const handleRegister = async (event) => {
+    event.preventDefault();
+
+    if (form.firstName.trim().length < 2) {
+      notify("Ім'я повинно містити щонайменше 2 символи.", 'error');
       return;
     }
 
-    if (password.length < 8) {
-      notify('Password must contain at least 8 characters.', 'error');
+    if (form.lastName.trim().length < 2) {
+      notify('Прізвище повинно містити щонайменше 2 символи.', 'error');
+      return;
+    }
+
+    if (form.password.length < 8) {
+      notify('Пароль повинен містити щонайменше 8 символів.', 'error');
+      return;
+    }
+
+    if (form.password !== form.confirmPassword) {
+      notify('Паролі не збігаються.', 'error');
+      return;
+    }
+
+    if (isEmployer && !form.companyName.trim()) {
+      notify('Вкажіть назву компанії.', 'error');
       return;
     }
 
@@ -40,137 +69,178 @@ export default function RegisterPage() {
 
     try {
       const details = {
-        firstName,
-        lastName,
+        firstName: form.firstName.trim(),
+        lastName: form.lastName.trim(),
       };
 
-      if (role === 'employer') {
-        details.companyName = companyName;
-        details.companyWebsite = companyWebsite;
-        details.companyDescription = companyDescription;
+      if (isEmployer) {
+        details.companyName = form.companyName.trim();
+        details.companyWebsite = form.companyWebsite.trim();
+        details.companyDescription = form.companyDescription.trim();
       }
 
-      await register(email, password, role, details);
+      await register(
+        form.email.trim(),
+        form.password,
+        role,
+        details
+      );
 
-      notify('Registration successful!', 'success');
+      sessionStorage.removeItem('registrationRole');
+
+      notify('Реєстрацію успішно виконано!', 'success');
       navigate('/login');
-    } catch (err) {
-      notify(err.message || 'Registration failed.', 'error');
+    } catch (error) {
+      notify(
+        error.message || 'Не вдалося зареєструвати акаунт.',
+        'error'
+      );
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div style={{ maxWidth: '350px' }}>
-      <h2>Create account</h2>
+    <AuthLayout className="auth-register">
+      <main className="auth-split reverse">
+        <section className="auth-panel auth-promo-panel">
+          <div className="promo-content">
+            <h2>Вже маєте акаунт?</h2>
 
-      <form
-        onSubmit={handleRegister}
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '10px',
-        }}
-      >
-        <select
-          value={role}
-          onChange={(e) => setRole(e.target.value)}
-          style={{ padding: '8px' }}
-        >
-          <option value="candidate">Candidate</option>
-          <option value="employer">Employer</option>
-        </select>
+            <p>
+              Поверніться до JellyJob та продовжуйте
+              <br className="desktop-break" />
+              користуватися всіма можливостями платформи.
+            </p>
 
-        <input
-          type="text"
-          placeholder="First name"
-          value={firstName}
-          onChange={(e) => setFirstName(e.target.value)}
-          autoComplete="given-name"
-          required
-          style={{ padding: '8px' }}
-        />
+            <button
+              className="pill-button outline-pill"
+              type="button"
+              onClick={() => navigate('/login')}
+            >
+              Увійти
+            </button>
+          </div>
+        </section>
 
-        <input
-          type="text"
-          placeholder="Last name"
-          value={lastName}
-          onChange={(e) => setLastName(e.target.value)}
-          autoComplete="family-name"
-          required
-          style={{ padding: '8px' }}
-        />
+        <section className="auth-panel auth-form-panel">
+          <div className="auth-form-wrap register-wrap">
+            <h1>
+              {isEmployer ? 'Реєстрація роботодавця' : 'Реєстрація'}
+            </h1>
 
-        {role === 'employer' && (
-          <>
-            <input
-              type="text"
-              placeholder="Company name"
-              value={companyName}
-              onChange={(e) => setCompanyName(e.target.value)}
-              required
-              style={{ padding: '8px' }}
-            />
+            <p className="auth-subtitle">
+              {isEmployer
+                ? 'Створіть обліковий запис роботодавця'
+                : 'Приєднуйся до JellyJob!'}
+            </p>
 
-            <input
-              type="url"
-              placeholder="Company website (optional)"
-              value={companyWebsite}
-              onChange={(e) => setCompanyWebsite(e.target.value)}
-              style={{ padding: '8px' }}
-            />
+            <div className="social-buttons">
+              <GoogleLoginButton />
+            </div>
 
-            <textarea
-              placeholder="Company description (optional)"
-              value={companyDescription}
-              onChange={(e) => setCompanyDescription(e.target.value)}
-              rows={3}
-              style={{ padding: '8px' }}
-            />
-          </>
-        )}
+            <form
+              className="auth-form register-form"
+              onSubmit={handleRegister}
+            >
+              <input
+                name="firstName"
+                type="text"
+                placeholder="Ім'я"
+                autoComplete="given-name"
+                value={form.firstName}
+                onChange={handleChange}
+                required
+                minLength={2}
+              />
 
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          autoComplete="email"
-          required
-          style={{ padding: '8px' }}
-        />
+              <input
+                name="lastName"
+                type="text"
+                placeholder="Прізвище"
+                autoComplete="family-name"
+                value={form.lastName}
+                onChange={handleChange}
+                required
+                minLength={2}
+              />
 
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          autoComplete="new-password"
-          minLength={8}
-          required
-          style={{ padding: '8px' }}
-        />
+              <input
+                name="email"
+                type="email"
+                placeholder={isEmployer ? 'Робочий Email' : 'Email'}
+                autoComplete="email"
+                value={form.email}
+                onChange={handleChange}
+                required
+              />
 
-        <input
-          type="password"
-          placeholder="Confirm password"
-          value={confirmPassword}
-          onChange={(e) => setConfirmPassword(e.target.value)}
-          autoComplete="new-password"
-          minLength={8}
-          required
-          style={{ padding: '8px' }}
-        />
+              {isEmployer && (
+                <>
+                  <input
+                    name="companyName"
+                    type="text"
+                    placeholder="Назва компанії"
+                    value={form.companyName}
+                    onChange={handleChange}
+                    required
+                  />
 
-        <button type="submit" disabled={loading}>
-          {loading ? 'Creating account...' : 'Register'}
-        </button>
-      </form>
+                  <input
+                    name="companyWebsite"
+                    type="url"
+                    placeholder="Вебсайт компанії (необов'язково)"
+                    value={form.companyWebsite}
+                    onChange={handleChange}
+                  />
 
-      <p>
-        Already have an account? <Link to="/login">Log in</Link>
-      </p>
-    </div>
+                  <textarea
+                    name="companyDescription"
+                    placeholder="Опис компанії (необов'язково)"
+                    value={form.companyDescription}
+                    onChange={handleChange}
+                    rows={3}
+                  />
+                </>
+              )}
+
+              <input
+                name="password"
+                type="password"
+                placeholder="Пароль"
+                autoComplete="new-password"
+                minLength={8}
+                value={form.password}
+                onChange={handleChange}
+                required
+              />
+
+              <input
+                name="confirmPassword"
+                type="password"
+                placeholder="Підтвердіть пароль"
+                autoComplete="new-password"
+                minLength={8}
+                value={form.confirmPassword}
+                onChange={handleChange}
+                required
+              />
+
+              <button
+                className="pill-button primary-pill"
+                type="submit"
+                disabled={loading}
+              >
+                {loading ? 'Зачекайте...' : 'Зареєструватися'}
+              </button>
+            </form>
+
+            <p className="auth-switch">
+              Вже маєте акаунт? <Link to="/login">Увійти</Link>
+            </p>
+          </div>
+        </section>
+      </main>
+    </AuthLayout>
   );
 }
