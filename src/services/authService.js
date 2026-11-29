@@ -21,12 +21,19 @@ async function request(endpoint, options = {}) {
 
   const text = await response.text();
   let data = null;
+  const contentType = response.headers.get('content-type') || '';
 
   if (text) {
-    try {
-      data = JSON.parse(text);
-    } catch {
-      data = { message: text };
+    if (contentType.includes('application/json')) {
+      try {
+        data = JSON.parse(text);
+      } catch {
+        data = null;
+      }
+    } else {
+      // Do not render HTML error pages (for example, an Azure 403 page)
+      // inside the login or registration form.
+      data = null;
     }
   }
 
@@ -35,13 +42,25 @@ async function request(endpoint, options = {}) {
       ? Object.values(data.errors).flat().join(' ')
       : null;
 
-    throw new Error(
+    const serverMessage =
       validationErrors ||
       data?.detail ||
       data?.message ||
       data?.title ||
-      data?.error ||
-      'Something went wrong.'
+      data?.error;
+
+    if (serverMessage && typeof serverMessage === 'string') {
+      throw new Error(serverMessage);
+    }
+
+    if (response.status === 403 || response.status === 502 || response.status === 503) {
+      throw new Error(
+        'Сервер авторизації тимчасово недоступний. Спробуйте пізніше або зверніться до команди backend.'
+      );
+    }
+
+    throw new Error(
+      `Не вдалося виконати запит (HTTP ${response.status}). Спробуйте ще раз.`
     );
   }
 
