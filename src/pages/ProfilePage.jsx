@@ -2,14 +2,14 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getProfile, updateProfile } from '../services/profileService';
 import './ProfilePage.css';
+ 
 
 const emptyProfile = {
   firstName: '',
   lastName: '',
   email: '',
   phone: '',
-  city: '',
-  birthDate: '',
+  // backend не підтримує city і birthDate
   about: '',
 };
 
@@ -19,9 +19,8 @@ function normalizeProfile(data) {
     firstName: source.firstName ?? source.first_name ?? '',
     lastName: source.lastName ?? source.last_name ?? '',
     email: source.email ?? '',
+    // backend не підтримує city і birthDate
     phone: source.phone ?? source.phoneNumber ?? source.phone_number ?? '',
-    city: source.city ?? '',
-    birthDate: (source.birthDate ?? source.birth_date ?? '').slice(0, 10),
     about: source.about ?? source.description ?? '',
   };
 }
@@ -88,8 +87,7 @@ export default function ProfilePage() {
         firstName: form.firstName.trim(),
         lastName: form.lastName.trim(),
         phone: form.phone.trim(),
-        city: form.city.trim(),
-        birthDate: form.birthDate || null,
+        // backend не підтримує city і birthDate
         about: form.about.trim(),
       });
 
@@ -172,14 +170,6 @@ export default function ProfilePage() {
             <label className="profile-field">
               <span>Номер телефону</span>
               <input name="phone" type="tel" value={form.phone} onChange={handleChange} disabled={!editing} autoComplete="tel" maxLength={30} placeholder="+421…" />
-            </label>
-            <label className="profile-field">
-              <span>Місто</span>
-              <input name="city" value={form.city} onChange={handleChange} disabled={!editing} autoComplete="address-level2" maxLength={100} placeholder="Вкажіть місто" />
-            </label>
-            <label className="profile-field">
-              <span>Дата народження</span>
-              <input name="birthDate" type="date" value={form.birthDate} onChange={handleChange} disabled={!editing} />
             </label>
             <label className="profile-field profile-field-full">
               <span>Про себе</span>

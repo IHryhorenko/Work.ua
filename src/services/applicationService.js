@@ -14,20 +14,19 @@ export async function getMyApplications(filters = {}) {
   const params = new URLSearchParams();
 
   if (filters.page) {
-    params.set('Page', filters.page);
+    params.set('page', filters.page);
   }
 
   if (filters.pageSize) {
-    params.set('PageSize', filters.pageSize);
+    params.set('pageSize', filters.pageSize);
   }
 
-  if (filters.status !== undefined && filters.status !== '') {
-    params.set('Status', filters.status);
-  }
+  const query = params.toString();
 
-  return apiRequest(`/Application/my?${params.toString()}`, {
-    method: 'GET',
-  });
+  return apiRequest(
+    `/Application/my${query ? `?${query}` : ''}`,
+    { method: 'GET' }
+  );
 }
 
 // Отримання заявок на вакансію роботодавця
@@ -35,18 +34,18 @@ export async function getVacancyApplications(vacancyId, filters = {}) {
   const params = new URLSearchParams();
 
   if (filters.page) {
-    params.set('Page', filters.page);
+    params.set('page', filters.page);
   }
 
   if (filters.pageSize) {
-    params.set('PageSize', filters.pageSize);
+    params.set('pageSize', filters.pageSize);
   }
 
+  const query = params.toString();
+
   return apiRequest(
-    `/Application/vacancy/${vacancyId}?${params.toString()}`,
-    {
-      method: 'GET',
-    }
+    `/Application/vacancy/${vacancyId}${query ? `?${query}` : ''}`,
+    { method: 'GET' }
   );
 }
 
@@ -58,7 +57,7 @@ export async function updateApplicationStatus(id, status) {
   });
 }
 
-// Завантаження резюме кандидата
+// Завантаження резюме кандидата роботодавцем
 export async function downloadApplicationCv(id) {
   return apiRequest(`/Application/${id}/cv`, {
     method: 'GET',

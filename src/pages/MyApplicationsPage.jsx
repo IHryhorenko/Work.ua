@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { getMyApplications } from '../services/applicationService';
 import { getCurrentUser } from '../services/authService';
 
@@ -12,7 +12,6 @@ const statusNames = {
 };
 
 function getApplicationsList(response) {
-  // Підтримка поширених форматів PagedResponse
   if (Array.isArray(response)) return response;
 
   return (
@@ -33,38 +32,68 @@ export default function MyApplicationsPage() {
   const [error, setError] = useState('');
   const [isCandidate, setIsCandidate] = useState(false);
 
+  const location = useLocation();
+
   useEffect(() => {
+    let active = true;
+
     async function loadApplications() {
       setLoading(true);
       setError('');
 
       try {
-        const user = await getCurrentUser();
+        const userData = await getCurrentUser();
 
-        if (user.role !== 0) {
-          setIsCandidate(false);
-          setApplications([]);
+        const user =
+          userData?.user ||
+          userData?.data?.user ||
+          userData?.data ||
+          userData;
+
+        if (Number(user?.role) !== 0) {
+          if (active) {
+            setIsCandidate(false);
+            setApplications([]);
+          }
+
           return;
         }
 
-        setIsCandidate(true);
+        if (active) {
+          setIsCandidate(true);
+        }
 
         const response = await getMyApplications({
           page: 1,
-          pageSize: 20,
-          status,
+          pageSize: 50,
         });
 
-        setApplications(getApplicationsList(response));
+        if (active) {
+          setApplications(getApplicationsList(response));
+        }
       } catch (err) {
-        setError(err.message || 'Не вдалося завантажити відгуки');
+        if (active) {
+          setError(err.message || 'Не вдалося завантажити відгуки');
+        }
       } finally {
-        setLoading(false);
+        if (active) {
+          setLoading(false);
+        }
       }
     }
 
     loadApplications();
-  }, [status]);
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const filteredApplications = status === ''
+    ? applications
+    : applications.filter(
+        (application) => String(application.status) === status
+      );
 
   if (loading) {
     return <p>Завантаження відгуків...</p>;
@@ -74,8 +103,8 @@ export default function MyApplicationsPage() {
     return (
       <main>
         <h1>Мої відгуки</h1>
-        <p>Ця сторінка доступна тільки кандидатам.</p>
-        <Link to="/dashboard">Повернутися</Link>
+        <p>Ця сторінка доступна тільки кандидатам</p>
+        <Link to="/dashboard">Повернутися до кабінету</Link>
       </main>
     );
   }
@@ -83,6 +112,12 @@ export default function MyApplicationsPage() {
   return (
     <main className="my-applications-page">
       <h1>Мої відгуки</h1>
+
+      {location.state?.applicationSubmitted && (
+        <p role="status">
+          Відгук успішно надіслано.
+        </p>
+      )}
 
       <div>
         <label htmlFor="application-status">
@@ -92,7 +127,7 @@ export default function MyApplicationsPage() {
         <select
           id="application-status"
           value={status}
-          onChange={(e) => setStatus(e.target.value)}
+          onChange={(event) => setStatus(event.target.value)}
         >
           <option value="">Усі відгуки</option>
           <option value="0">Очікують розгляду</option>
@@ -102,34 +137,46 @@ export default function MyApplicationsPage() {
         </select>
       </div>
 
-      {error && <p className="error-message">{error}</p>}
-
-      {!error && applications.length === 0 && (
-        <p>Ви ще не надсилали відгуків.</p>
+      {error && (
+        <p className="error-message" role="alert">
+          {error}
+        </p>
       )}
 
-      {applications.map((application) => (
-        <article key={application.id} className="application-card">
+      {!error && filteredApplications.length === 0 && (
+        <p>
+          {applications.length === 0
+            ? 'Ви ще не надсилали відгуків'
+            : 'Відгуків із таким статусом немає'}
+        </p>
+      )}
+
+      {filteredApplications.map((application) => (
+        <article
+          key={application.id}
+          className="application-card"
+        >
           <h2>
             <Link to={`/jobs/${application.vacancyId}`}>
-              {application.vacancyTitle}
+              {application.vacancyTitle || 'Вакансія'}
             </Link>
           </h2>
 
           <p>
-            Компанія: {application.companyName}
+            Компанія: {application.companyName || 'Не вказано'}
           </p>
 
           <p>
             Дата відгуку:{' '}
-            {new Date(application.createdAt).toLocaleDateString('uk-UA')}
+            {application.createdAt
+              ? new Date(application.createdAt).toLocaleDateString('uk-UA')
+              : 'Не вказано'}
           </p>
 
           <p>
             Статус:{' '}
             <strong>
-              {statusNames[application.status] ??
-                'Невідомий статус'}
+              {statusNames[application.status] ?? 'Невідомий статус'}
             </strong>
           </p>
 

@@ -1,46 +1,114 @@
-const API_URL = 'http://localhost:5000/api/profile';
 
-async function request(endpoint = '', options = {}) {
+import { apiRequest, ApiError } from './api';
+
+// Отримання особистих даних і профілю кандидата
+export async function getProfile() {
+  const [account, candidateProfile] = await Promise.all([
+    apiRequest('/Account/me'),
+    apiRequest('/Profile/my'),
+  ]);
+
+  return {
+    ...account,
+    ...candidateProfile,
+    phone: account.phoneNumber || '',
+  };
+}
+
+// Оновлення особистих даних і опису профілю
+export async function updateProfile(profile) {
+  await apiRequest('/Account/me', {
+    method: 'PUT',
+    body: JSON.stringify({
+      firstName: profile.firstName.trim(),
+      lastName: profile.lastName.trim(),
+      phoneNumber: profile.phone.trim(),
+    }),
+  });
+
+  await apiRequest('/Profile/my', {
+    method: 'PUT',
+    body: JSON.stringify({
+      about: profile.about.trim(),
+    }),
+  });
+
+  return getProfile();
+}
+
+// Завантаження або заміна PDF-резюме
+export async function uploadCv(file) {
+  const formData = new FormData();
+
+  formData.append('file', file);
+
+  return apiRequest('/Profile/my/cv', {
+    method: 'POST',
+    body: formData,
+  });
+}
+
+// Видалення резюме
+export async function deleteCv() {
+  return apiRequest('/Profile/my/cv', {
+    method: 'DELETE',
+  });
+}
+
+// Скачування власного резюме
+export async function downloadCv() {
+  const token = localStorage.getItem('accessToken');
+
+  const baseUrl = import.meta.env.VITE_API_URL?.replace(/\/+$/, '');
+
+  if (!baseUrl) {
+    throw new ApiError('VITE_API_URL не налаштовано');
+  }
+
+  const apiUrl = baseUrl.endsWith('/api')
+    ? baseUrl
+    : `${baseUrl}/api`;
+
   let response;
 
   try {
-    response = await fetch(`${API_URL}${endpoint}`, {
-      ...options,
-      credentials: 'include',
-      headers: {
-        'Content-Type': 'application/json',
-        ...options.headers,
-      },
+    response = await fetch(`${apiUrl}/Profile/my/cv`, {
+      method: 'GET',
+      headers: token
+        ? { Authorization: `Bearer ${token}` }
+        : {},
     });
   } catch {
-    throw new Error('Не вдалося підключитися до сервера.');
-  }
-
-  const text = await response.text();
-  let data = null;
-
-  if (text) {
-    try {
-      data = JSON.parse(text);
-    } catch {
-      data = { message: text };
-    }
+    throw new ApiError('Не вдалося завантажити резюме');
   }
 
   if (!response.ok) {
-    throw new Error(data?.message || data?.error || 'Не вдалося виконати запит.');
+    const text = await response.text();
+    let data = null;
+
+    try {
+      data = text ? JSON.parse(text) : null;
+    } catch {
+      data = null;
+    }
+
+    throw new ApiError(
+      data?.detail || data?.message || 'Не вдалося скачати резюме',
+      response.status,
+      data
+    );
   }
 
-  return data;
-}
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
 
-export function getProfile() {
-  return request('', { method: 'GET' });
-}
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'resume.pdf';
 
-export function updateProfile(profile) {
-  return request('', {
-    method: 'PUT',
-    body: JSON.stringify(profile),
-  });
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  URL.revokeObjectURL(url);
 }

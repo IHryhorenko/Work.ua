@@ -81,13 +81,6 @@ export default function HomePage() {
             Створити акаунт
           </button>
         </div>
-
-        <button
-          type="button"
-          onClick={() => navigate('/jobs')}
-        >
-          Переглянути всі вакансії
-        </button>
       </main>
 
       <section className="home-about" id="about">

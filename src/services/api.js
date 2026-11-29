@@ -15,6 +15,7 @@ export class ApiError extends Error {
     this.name = 'ApiError';
     this.status = status;
     this.data = data;
+    this.code = data?.code || null;
   }
 }
 
@@ -46,9 +47,14 @@ export async function apiRequest(endpoint, options = {}) {
   const token = localStorage.getItem('accessToken');
 
   const headers = {
-    'Content-Type': 'application/json',
     ...options.headers,
   };
+
+  const isFormData = options.body instanceof FormData;
+
+  if (options.body && !isFormData && !headers['Content-Type']) {
+    headers['Content-Type'] = 'application/json';
+  }
 
   if (token) {
     headers.Authorization = `Bearer ${token}`;

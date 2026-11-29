@@ -1,38 +1,72 @@
 
-import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+
 import { createApplication } from '../services/applicationService';
 import { getCurrentUser } from '../services/authService';
+import { getProfile } from '../services/profileService';
 
 export default function ApplicationForm({ vacancy }) {
   const [coverLetter, setCoverLetter] = useState('');
-  const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
   const [user, setUser] = useState(null);
+  const [hasCv, setHasCv] = useState(false);
   const [checkingUser, setCheckingUser] = useState(true);
 
+  const navigate = useNavigate();
+
   useEffect(() => {
+    let active = true;
+
     async function loadUser() {
       try {
-        const currentUser = await getCurrentUser();
+        const [userData, profileData] = await Promise.all([
+          getCurrentUser(),
+          getProfile(),
+        ]);
+
+        if (!active) return;
+
+        const currentUser =
+          userData?.user ||
+          userData?.data?.user ||
+          userData?.data ||
+          userData;
+
         setUser(currentUser);
-      } catch {
-        setUser(null);
+        setHasCv(profileData?.hasCv === true);
+      } catch (err) {
+        if (active) {
+          setError(
+            err.message || 'Не вдалося перевірити профіль кандидата'
+          );
+        }
       } finally {
-        setCheckingUser(false);
+        if (active) setCheckingUser(false);
       }
     }
 
     loadUser();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
-  async function handleSubmit(e) {
-    e.preventDefault();
+  async function handleSubmit(event) {
+    event.preventDefault();
 
-    setMessage('');
+    if (loading) return;
+
     setError('');
+
+    if (!hasCv) {
+      setError('Спочатку завантажте резюме у форматі PDF');
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -41,17 +75,29 @@ export default function ApplicationForm({ vacancy }) {
         coverLetter: coverLetter.trim(),
       });
 
-      setMessage('Відгук успішно надіслано');
-      setCoverLetter('');
+      // Після успішного відгуку відкриваємо актуальний список заявок
+      navigate('/my-applications', {
+        state: { applicationSubmitted: true },
+      });
     } catch (err) {
-      setError(err.message || 'Не вдалося надіслати відгук');
+      const messages = {
+        cv_required: 'Для відгуку спочатку потрібно завантажити резюме',
+        duplicate_application: 'Ви вже відгукнулися на цю вакансію',
+        not_found: 'Ця вакансія більше недоступна',
+      };
+
+      setError(
+        messages[err.code] ||
+        err.message ||
+        'Не вдалося надіслати відгук'
+      );
     } finally {
       setLoading(false);
     }
   }
 
   if (checkingUser) {
-    return <p>Перевірка користувача...</p>;
+    return <p>Перевірка профілю...</p>;
   }
 
   if (!user) {
@@ -63,8 +109,26 @@ export default function ApplicationForm({ vacancy }) {
     );
   }
 
-  if (user.role !== 0) {
+  if (Number(user.role) !== 0) {
     return null;
+  }
+
+  if (!hasCv) {
+    return (
+      <section>
+        <h2>Відгукнутися на вакансію</h2>
+
+        <p>
+          Для подання відгуку потрібно спочатку завантажити резюме у форматі PDF
+        </p>
+
+        <Link to="/dashboard">
+          Перейти до кабінету та завантажити резюме
+        </Link>
+
+        {error && <p className="error-message">{error}</p>}
+      </section>
+    );
   }
 
   return (
@@ -79,20 +143,25 @@ export default function ApplicationForm({ vacancy }) {
         Компанія: <strong>{vacancy.companyName}</strong>
       </p>
 
+      <p>Резюме: PDF завантажено</p>
+
       <form onSubmit={handleSubmit}>
         <label>
           Супровідний лист:
           <textarea
             value={coverLetter}
-            onChange={(e) => setCoverLetter(e.target.value)}
+            onChange={(event) => setCoverLetter(event.target.value)}
             placeholder="Розкажіть, чому вас зацікавила ця вакансія..."
-            rows="5"
+            rows={5}
             maxLength={2000}
           />
         </label>
 
-        {error && <p className="error-message">{error}</p>}
-        {message && <p>{message}</p>}
+        {error && (
+          <p className="error-message" role="alert">
+            {error}
+          </p>
+        )}
 
         <button type="submit" disabled={loading}>
           {loading ? 'Надсилання...' : 'Надіслати відгук'}
