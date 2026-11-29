@@ -1,12 +1,81 @@
 
 import { apiRequest } from './api';
 
-// Збереження токенів після авторизації
-function saveTokens(data) {
-  const responseData =
-    data?.data ||
-    data?.user ||
-    data;
+async function request(endpoint, options = {}) {
+  let response;
+
+  try {
+    response = await fetch(`${API_URL}${endpoint}`, {
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(localStorage.getItem('accessToken')
+          ? { Authorization: `Bearer ${localStorage.getItem('accessToken')}` }
+          : {}),
+        ...options.headers,
+      },
+    });
+  } catch {
+    throw new Error('Unable to connect to the server.');
+  }
+
+  const text = await response.text();
+  let data = null;
+  const contentType = response.headers.get('content-type') || '';
+
+  if (text) {
+    if (contentType.includes('application/json')) {
+      try {
+        data = JSON.parse(text);
+      } catch {
+        data = null;
+      }
+    } else {
+      // Do not render HTML error pages (for example, an Azure 403 page)
+      // inside the login or registration form.
+      data = null;
+    }
+  }
+
+  if (!response.ok) {
+    const validationErrors = data?.errors
+      ? Object.values(data.errors).flat().join(' ')
+      : null;
+
+    const serverMessage =
+      validationErrors ||
+      data?.detail ||
+      data?.message ||
+      data?.title ||
+      data?.error;
+
+    if (serverMessage && typeof serverMessage === 'string') {
+      throw new Error(serverMessage);
+    }
+
+    if (response.status === 403 || response.status === 502 || response.status === 503) {
+      throw new Error(
+        'Сервер авторизації тимчасово недоступний. Спробуйте пізніше або зверніться до команди backend.'
+      );
+    }
+
+    throw new Error(
+      `Не вдалося виконати запит (HTTP ${response.status}). Спробуйте ще раз.`
+    );
+  }
+
+  return data;
+}
+
+// LOGIN
+export async function login(email, password) {
+  const data = await request('/Auth/login', {
+    method: 'POST',
+    body: JSON.stringify({
+      email: email.trim(),
+      password,
+    }),
+  });
 
   const accessToken =
     data?.accessToken ||
