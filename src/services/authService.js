@@ -67,39 +67,39 @@ async function request(endpoint, options = {}) {
   return data;
 }
 
-// LOGIN
-export async function login(email, password) {
-  const data = await request('/Auth/login', {
-    method: 'POST',
-    body: JSON.stringify({
-      email: email.trim(),
-      password,
-    }),
-  });
+// // LOGIN
+// export async function login(email, password) {
+//   const data = await request('/Auth/login', {
+//     method: 'POST',
+//     body: JSON.stringify({
+//       email: email.trim(),
+//       password,
+//     }),
+//   });
 
-  const accessToken =
-    data?.accessToken ||
-    data?.token ||
-    data?.access_token ||
-    responseData?.accessToken ||
-    responseData?.token;
+//   const accessToken =
+//     data?.accessToken ||
+//     data?.token ||
+//     data?.access_token ||
+//     responseData?.accessToken ||
+//     responseData?.token;
 
-  const refreshToken =
-    data?.refreshToken ||
-    data?.refresh_token ||
-    responseData?.refreshToken ||
-    responseData?.refresh_token;
+//   const refreshToken =
+//     data?.refreshToken ||
+//     data?.refresh_token ||
+//     responseData?.refreshToken ||
+//     responseData?.refresh_token;
 
-  if (!accessToken) {
-    throw new Error('Сервер не повернув access token.');
-  }
+//   if (!accessToken) {
+//     throw new Error('Сервер не повернув access token.');
+//   }
 
-  localStorage.setItem('accessToken', accessToken);
+//   localStorage.setItem('accessToken', accessToken);
 
-  if (refreshToken) {
-    localStorage.setItem('refreshToken', refreshToken);
-  }
-}
+//   if (refreshToken) {
+//     localStorage.setItem('refreshToken', refreshToken);
+//   }
+// }
 
 // Вхід
 export async function login(email, password) {
