@@ -1,3 +1,4 @@
+import Brand from '../components/Brand';
 
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -138,7 +139,7 @@ export default function CandidateReviewsPage() {
     <div className="reviews-page">
       <header className="reviews-header">
         <button className="brand" onClick={() => navigate('/')}>
-          JellyJob
+          <Brand />
         </button>
 
         <div className="profile-name">{fullName}</div>

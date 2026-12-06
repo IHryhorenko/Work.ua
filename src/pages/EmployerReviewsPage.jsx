@@ -1,3 +1,4 @@
+import Brand from '../components/Brand';
 import { useEffect, useMemo, useState } from 'react';
 import { getCurrentUser } from '../services/authService';
 import { useNavigate } from 'react-router-dom';
@@ -89,7 +90,7 @@ export default function EmployerReviewsPage() {
           className="brand"
           onClick={() => navigate('/')}
         >
-          work.ua
+          <Brand />
         </button>
 
         <div className="profile-name">
