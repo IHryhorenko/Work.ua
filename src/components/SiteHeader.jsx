@@ -14,9 +14,9 @@ export default function SiteHeader() {
 
       <nav className="main-nav" aria-label="Головна навігація">
         <button type="button" onClick={() => navigate('/')}>Головна</button>
-        <button type="button" onClick={() => navigate('/')}>Знайти роботу</button>
-        <button type="button" onClick={() => navigate('/#about')}>Про нас</button>
-        <button type="button" onClick={() => navigate('/choose-role')}>Зв’язатися з нами</button>
+        <button type="button" onClick={() => navigate('/jobs')}>Знайти роботу</button>
+        <button type="button" onClick={() => navigate('/about')}>Про нас</button>
+        <button type="button" onClick={() => navigate('/contact')}>Зв’язатися з нами</button>
         <div className="language-picker">
           <button
             type="button"
@@ -29,7 +29,6 @@ export default function SiteHeader() {
           {languageOpen && (
             <div className="language-menu">
               <button type="button" onClick={() => setLanguageOpen(false)}>Українська</button>
-              <button type="button" onClick={() => setLanguageOpen(false)}>Slovenčina</button>
               <button type="button" onClick={() => setLanguageOpen(false)}>English</button>
             </div>
           )}

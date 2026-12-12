@@ -1142,6 +1142,8 @@ button:active { transform: scale(.975); }
   justify-content: flex-end;
   align-items: center;
   gap: 12px;
+  transform: translate(500px, -8px);
+
 }
 .header-actions button {
   width: 29px;
@@ -1562,4 +1564,62 @@ html { scroll-behavior: smooth; }
   .header-actions .header-profile-button { min-width: 0; padding: 0 9px; font-size: 11px; }
   .dashboard-edit-profile-form { grid-template-columns: 1fr; }
   .dashboard-edit-profile-actions { flex-wrap: wrap; }
+}
+
+
+/* Basic information pages */
+.info-page {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 78% 28%, rgba(194, 234, 102, .28), transparent 38%),
+    #f6f8f1;
+}
+.info-page-content {
+  width: min(900px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 90px 0 110px;
+}
+.info-page-kicker {
+  margin: 0 0 12px;
+  color: #71922a;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.info-page-content h1 {
+  margin: 0 0 22px;
+  color: #193b20;
+  font-size: clamp(36px, 5vw, 58px);
+  font-weight: 800;
+  letter-spacing: -1.8px;
+}
+.info-page-lead {
+  max-width: 720px;
+  margin: 0;
+  color: #52644e;
+  font-size: 19px;
+  line-height: 1.75;
+}
+.info-page-section {
+  margin-top: 48px;
+  padding: 30px;
+  border: 1px solid #e5ebdc;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .8);
+}
+.info-page-section h2 {
+  margin: 0 0 12px;
+  color: #193b20;
+  font-size: 23px;
+}
+.info-page-section p {
+  margin: 0;
+  color: #52644e;
+  line-height: 1.7;
+}
+@media (max-width: 650px) {
+  .info-page-content { padding: 55px 0 75px; }
+  .info-page-lead { font-size: 16px; }
+  .info-page-section { margin-top: 32px; padding: 22px; }
 }

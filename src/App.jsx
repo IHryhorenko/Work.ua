@@ -20,6 +20,8 @@ import AuthCallbackPage from './pages/AuthCallbackPage';
 
 // Головна сторінка
 import HomePage from './pages/HomePage';
+import AboutPage from './pages/AboutPage';
+import ContactPage from './pages/ContactPage';
 
 // Кабінети
 import EmployerCabinet from './pages/EmployerCabinet';
@@ -55,6 +57,8 @@ export default function App() {
         <Routes>
           {/* Публічні сторінки */}
           <Route path="/" element={<HomePage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/contact" element={<ContactPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/choose-role" element={<ChooseRolePage />} />
