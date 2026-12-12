@@ -4,6 +4,7 @@ import {
   Routes,
   Route,
   Link,
+  Navigate,
 } from 'react-router-dom';
 
 import './App.css';
@@ -21,7 +22,6 @@ import AuthCallbackPage from './pages/AuthCallbackPage';
 import HomePage from './pages/HomePage';
 
 // Кабінети
-import ProfilePage from './pages/ProfilePage';
 import EmployerCabinet from './pages/EmployerCabinet';
 import CandidateDashboardPage from './pages/CandidateDashboardPage';
 
@@ -86,7 +86,7 @@ export default function App() {
           {/* Захищені сторінки */}
           <Route element={<ProtectedRoute />}>
             {/* Кабінет кандидата */}
-            <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/profile" element={<Navigate to="/dashboard" replace />} />
             <Route
               path="/dashboard"
               element={<CandidateDashboardPage />}

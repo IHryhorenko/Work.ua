@@ -54,7 +54,7 @@ export default function LoginPage() {
         navigate('/employer', { replace: true });
       } else if (isCandidate) {
         notify('Вхід успішний!', 'success');
-        navigate('/profile', { replace: true });
+        navigate('/dashboard', { replace: true });
       } else {
         notify('Не вдалося визначити роль користувача', 'error');
       }

@@ -63,7 +63,7 @@ export default function EmployerCabinet() {
     <main className="employer-page">
       <header className="employer-topbar">
         <Link className="employer-brand" to="/">Work.ua</Link>
-        <nav><Link to="/">Головна</Link><span>Кабінет роботодавця</span><Link to="/profile">Мій профіль</Link></nav>
+        <nav><Link to="/">Головна</Link><span>Кабінет роботодавця</span><Link to="/employer">Мій профіль</Link></nav>
       </header>
       <section className="employer-content">
         <div className="employer-heading">

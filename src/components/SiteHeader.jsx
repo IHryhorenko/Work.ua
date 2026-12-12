@@ -39,7 +39,7 @@ export default function SiteHeader() {
       <div className="header-actions">
         <button type="button" aria-label="Обране" onClick={() => navigate('/dashboard?tab=favorites')}>☆</button>
         <button type="button" aria-label="Сповіщення">♧</button>
-        <button type="button" aria-label="Профіль" onClick={() => navigate('/dashboard')}>♙</button>
+        <button type="button" className="header-profile-button" onClick={() => navigate('/dashboard')}><span aria-hidden="true">♙</span><span>Мій профіль</span></button>
       </div>
     </header>
   );

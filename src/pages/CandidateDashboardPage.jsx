@@ -6,6 +6,7 @@ import {
   uploadCv,
   downloadCv,
   deleteCv,
+  updateProfile,
 } from '../services/profileService';
 import SiteHeader from '../components/SiteHeader';
 
@@ -27,6 +28,11 @@ export default function CandidateDashboardPage() {
 
   const [error, setError] = useState('');
   const [cvMessage, setCvMessage] = useState('');
+  const [editingProfile, setEditingProfile] = useState(false);
+  const [profileForm, setProfileForm] = useState({ firstName: '', lastName: '', phone: '', about: '' });
+  const [profileMessage, setProfileMessage] = useState('');
+  const [profileError, setProfileError] = useState('');
+  const [savingProfile, setSavingProfile] = useState(false);
 
   const [activeSection, setActiveSection] = useState('profile');
   const navigate = useNavigate();
@@ -84,6 +90,42 @@ export default function CandidateDashboardPage() {
       navigate('/login', { replace: true });
     }
   };
+
+  function startProfileEditing() {
+    setProfileForm({
+      firstName: user?.firstName || '',
+      lastName: user?.lastName || '',
+      phone: profile?.phone || profile?.phoneNumber || '',
+      about: profile?.about || profile?.description || '',
+    });
+    setProfileMessage('');
+    setProfileError('');
+    setEditingProfile(true);
+  }
+
+  async function handleProfileSave(event) {
+    event.preventDefault();
+    setSavingProfile(true);
+    setProfileError('');
+    setProfileMessage('');
+    try {
+      const updated = await updateProfile({
+        firstName: profileForm.firstName.trim(),
+        lastName: profileForm.lastName.trim(),
+        phone: profileForm.phone.trim(),
+        about: profileForm.about.trim(),
+      });
+      const updatedUser = updated?.user || updated?.profile || updated || {};
+      setUser((current) => ({ ...current, ...updatedUser, firstName: updatedUser.firstName ?? profileForm.firstName.trim(), lastName: updatedUser.lastName ?? profileForm.lastName.trim() }));
+      setProfile((current) => ({ ...current, ...updatedUser, phone: updatedUser.phone ?? profileForm.phone.trim(), about: updatedUser.about ?? profileForm.about.trim() }));
+      setEditingProfile(false);
+      setProfileMessage('Зміни успішно збережено.');
+    } catch (err) {
+      setProfileError(err.message || 'Не вдалося зберегти зміни.');
+    } finally {
+      setSavingProfile(false);
+    }
+  }
 
   async function handleCvUpload(event) {
     const file = event.target.files?.[0];
@@ -281,9 +323,27 @@ export default function CandidateDashboardPage() {
               </div>
             </div>
 
-            <Link to="/profile">
-              Редагувати профіль
-            </Link>
+            {!editingProfile && (
+              <button className="dashboard-primary-button" type="button" onClick={startProfileEditing}>
+                Редагувати профіль
+              </button>
+            )}
+
+            {profileMessage && <p role="status">{profileMessage}</p>}
+            {profileError && <p role="alert">{profileError}</p>}
+
+            {editingProfile && (
+              <form className="dashboard-edit-profile-form" onSubmit={handleProfileSave}>
+                <label>Ім’я *<input value={profileForm.firstName} onChange={(event) => setProfileForm((current) => ({ ...current, firstName: event.target.value }))} required maxLength={80} /></label>
+                <label>Прізвище *<input value={profileForm.lastName} onChange={(event) => setProfileForm((current) => ({ ...current, lastName: event.target.value }))} required maxLength={80} /></label>
+                <label>Номер телефону<input type="tel" value={profileForm.phone} onChange={(event) => setProfileForm((current) => ({ ...current, phone: event.target.value }))} maxLength={30} placeholder="+421…" /></label>
+                <label>Про себе<textarea value={profileForm.about} onChange={(event) => setProfileForm((current) => ({ ...current, about: event.target.value }))} rows={4} maxLength={1000} placeholder="Коротко розкажіть про себе…" /></label>
+                <div className="dashboard-edit-profile-actions">
+                  <button className="secondary-button" type="button" onClick={() => setEditingProfile(false)} disabled={savingProfile}>Скасувати</button>
+                  <button className="dashboard-primary-button" type="submit" disabled={savingProfile}>{savingProfile ? 'Збереження…' : 'Зберегти зміни'}</button>
+                </div>
+              </form>
+            )}
           </div>
 
           <div className="profile-details-card">

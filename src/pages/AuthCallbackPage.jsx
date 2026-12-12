@@ -14,10 +14,14 @@ export default function AuthCallbackPage() {
 
     async function checkAuthentication() {
       try {
-        await getCurrentUser();
+        const userData = await getCurrentUser();
+        const user = userData?.user || userData?.data?.user || userData?.data || userData;
+        const role = user?.role;
+        const isEmployer = role === 1 || String(role).toLowerCase() === 'employer' || String(role).toLowerCase() === 'company' || Boolean(user?.companyId);
+        const destination = isEmployer ? '/employer' : '/dashboard';
 
         if (!cancelled) {
-          navigate('/', { replace: true });
+          navigate(destination, { replace: true });
         }
       } catch {
         if (!cancelled) {
