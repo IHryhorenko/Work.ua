@@ -20,6 +20,10 @@ export async function login(email, password) {
     data?.refreshToken ||
     data?.refresh_token;
 
+  const user =
+    data?.user ||
+    data?.data?.user;
+
   if (!accessToken) {
     throw new Error('Сервер не повернув access token.');
   }
@@ -28,6 +32,10 @@ export async function login(email, password) {
 
   if (refreshToken) {
     localStorage.setItem('refreshToken', refreshToken);
+  }
+
+  if (user) {
+    localStorage.setItem('currentUser', JSON.stringify(user));
   }
 
   return data;
@@ -87,9 +95,21 @@ export function resetPassword(token, password) {
 
 // Отримання поточного користувача
 export function getCurrentUser() {
-  return apiRequest('/Account/me', {
-    method: 'GET',
-  });
+  const user = localStorage.getItem('currentUser');
+
+  if (!user) {
+    return Promise.reject(
+      new Error('Не вдалося отримати дані користувача. Увійдіть знову.')
+    );
+  }
+
+  try {
+    return Promise.resolve(JSON.parse(user));
+  } catch {
+    return Promise.reject(
+      new Error('Дані користувача пошкоджені. Увійдіть знову.')
+    );
+  }
 }
 
 // Підтвердження пошти
@@ -120,5 +140,6 @@ export async function logout() {
   } finally {
     localStorage.removeItem('accessToken');
     localStorage.removeItem('refreshToken');
+    localStorage.removeItem('currentUser');
   }
 }

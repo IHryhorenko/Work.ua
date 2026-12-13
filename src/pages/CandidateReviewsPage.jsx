@@ -3,24 +3,25 @@ import Brand from '../components/Brand';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getCurrentUser } from '../services/authService';
+import { getMyApplications } from '../services/applicationService';
 
-const API_URL = '/api';
+// const API_URL = '/api';
 
-async function getMyApplications() {
-  const token = localStorage.getItem('accessToken');
+// async function getMyApplications() {
+//   const token = localStorage.getItem('accessToken');
 
-  const response = await fetch(`${API_URL}/Application/my`, {
-    headers: token
-      ? { Authorization: `Bearer ${token}` }
-      : {},
-  });
+//   const response = await fetch(`${API_URL}/Application/my`, {
+//     headers: token
+//       ? { Authorization: `Bearer ${token}` }
+//       : {},
+//   });
 
-  if (!response.ok) {
-    throw new Error('Не вдалося завантажити історію відгуків.');
-  }
+//   if (!response.ok) {
+//     throw new Error('Не вдалося завантажити історію відгуків.');
+//   }
 
-  return response.json();
-}
+//   return response.json();
+// }
 
 function getStatusInfo(status) {
   const value = String(status ?? '').toLowerCase();

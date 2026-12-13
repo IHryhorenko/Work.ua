@@ -11,35 +11,30 @@ export async function getProfile() {
   return {
     ...account,
     ...candidateProfile,
-    phone: account.phoneNumber || '',
+    phone: account.phoneNumber || candidateProfile.phoneNumber || '',
   };
 }
 
-// Оновлення особистих даних і опису профілю
+// Оновлення особистих даних і профілю кандидата
 export async function updateProfile(profile) {
-  await apiRequest('/Account/me', {
+  await apiRequest('/Profile/my', {
     method: 'PUT',
     body: JSON.stringify({
+      about: profile.about.trim(),
+      cityId: profile.cityId,
+      dateOfBirth: profile.dateOfBirth,
       firstName: profile.firstName.trim(),
       lastName: profile.lastName.trim(),
       phoneNumber: profile.phone.trim(),
     }),
   });
 
-  await apiRequest('/Profile/my', {
-    method: 'PUT',
-    body: JSON.stringify({
-      about: profile.about.trim(),
-    }),
-  });
-
   return getProfile();
 }
 
-// Завантаження або заміна PDF-резюме
+// Завантаження PDF-резюме
 export async function uploadCv(file) {
   const formData = new FormData();
-
   formData.append('file', file);
 
   return apiRequest('/Profile/my/cv', {

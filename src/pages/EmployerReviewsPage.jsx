@@ -19,7 +19,11 @@ export default function EmployerReviewsPage() {
     getCurrentUser()
       .then((data) => {
         if (!active) return;
-        setUser(data?.user || data?.data?.user || data?.data || data);
+        // setUser(data?.user || data?.data?.user || data?.data || data);
+        const currentUser = data;
+        setUser(currentUser);
+        const name = `${currentUser.firstName || ''} ${currentUser.lastName || ''}`.trim();
+        setProfileName(name || currentUser.email || '');
       })
       .catch((err) => {
         if (active) setError(err.message || 'Не вдалося завантажити профіль.');
@@ -33,33 +37,33 @@ export default function EmployerReviewsPage() {
     };
   }, []);
 
-  useEffect(() => {
-    const loadProfile = async () => {
-      try {
-        const token = localStorage.getItem('accessToken');
+  // useEffect(() => {
+  //   const loadProfile = async () => {
+  //     try {
+  //       const token = localStorage.getItem('accessToken');
 
-        const response = await fetch('/api/Account/me', {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
+  //       const response = await fetch('/api/Account/me', {
+  //         headers: {
+  //           Authorization: `Bearer ${token}`,
+  //         },
+  //       });
 
-        if (!response.ok) {
-          throw new Error('Не вдалося отримати профіль');
-        }
+  //       if (!response.ok) {
+  //         throw new Error('Не вдалося отримати профіль');
+  //       }
 
-        const user = await response.json();
+  //       const user = await response.json();
 
-        const name = `${user.firstName || ''} ${user.lastName || ''}`.trim();
+  //       const name = `${user.firstName || ''} ${user.lastName || ''}`.trim();
 
-        setProfileName(name || user.email || '');
-      } catch (error) {
-        console.error(error);
-      }
-    };
+  //       setProfileName(name || user.email || '');
+  //     } catch (error) {
+  //       console.error(error);
+  //     }
+  //   };
 
-    loadProfile();
-  }, []);
+  //   loadProfile();
+  // }, []);
 
   const filteredReviews = useMemo(() => {
     if (filter === 'all') return reviews;

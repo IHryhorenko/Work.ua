@@ -29,7 +29,14 @@ export default function CandidateDashboardPage() {
   const [error, setError] = useState('');
   const [cvMessage, setCvMessage] = useState('');
   const [editingProfile, setEditingProfile] = useState(false);
-  const [profileForm, setProfileForm] = useState({ firstName: '', lastName: '', phone: '', about: '' });
+  const [profileForm, setProfileForm] = useState({
+    firstName: '',
+    lastName: '',
+    phone: '',
+    about: '',
+    cityId: null,
+    dateOfBirth: '',
+  });
   const [profileMessage, setProfileMessage] = useState('');
   const [profileError, setProfileError] = useState('');
   const [savingProfile, setSavingProfile] = useState(false);
@@ -46,42 +53,33 @@ export default function CandidateDashboardPage() {
   }, [searchParams]);
 
   useEffect(() => {
-    let active = true;
+  let active = true;
 
-    async function loadDashboard() {
-      try {
-        const [userData, profileData] = await Promise.all([
-          getCurrentUser(),
-          getProfile(),
-        ]);
+  async function loadDashboard() {
+    try {
+      const profileData = await getProfile();
 
-        if (!active) return;
+      if (!active) return;
 
-        setUser(
-          userData?.user ||
-          userData?.data?.user ||
-          userData?.data ||
-          userData
-        );
-
-        setProfile(profileData);
-      } catch (err) {
-        if (active) {
-          setError(err.message || 'Не вдалося завантажити профіль.');
-        }
-      } finally {
-        if (active) {
-          setLoading(false);
-        }
+      setUser(profileData);
+      setProfile(profileData);
+    } catch (err) {
+      if (active) {
+        setError(err.message || 'Не вдалося завантажити профіль.');
+      }
+    } finally {
+      if (active) {
+        setLoading(false);
       }
     }
+  }
 
-    loadDashboard();
+  loadDashboard();
 
-    return () => {
-      active = false;
-    };
-  }, []);
+  return () => {
+    active = false;
+  };
+}, []);
 
     const handleLogout = async () => {
     try {
@@ -97,6 +95,8 @@ export default function CandidateDashboardPage() {
       lastName: user?.lastName || '',
       phone: profile?.phone || profile?.phoneNumber || '',
       about: profile?.about || profile?.description || '',
+      cityId: profile?.cityId ?? null,
+      dateOfBirth: profile?.dateOfBirth || '',
     });
     setProfileMessage('');
     setProfileError('');
@@ -114,6 +114,8 @@ export default function CandidateDashboardPage() {
         lastName: profileForm.lastName.trim(),
         phone: profileForm.phone.trim(),
         about: profileForm.about.trim(),
+        cityId: profileForm.cityId,
+        dateOfBirth: profileForm.dateOfBirth,
       });
       const updatedUser = updated?.user || updated?.profile || updated || {};
       setUser((current) => ({ ...current, ...updatedUser, firstName: updatedUser.firstName ?? profileForm.firstName.trim(), lastName: updatedUser.lastName ?? profileForm.lastName.trim() }));
