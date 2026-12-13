@@ -5,7 +5,7 @@ import { apiRequest, ApiError } from './api';
 export async function getProfile() {
   const [account, candidateProfile] = await Promise.all([
     apiRequest('/Account/me'),
-    apiRequest('/Profile/my/me'),
+    apiRequest('/Profile/my'),
   ]);
 
   return {
@@ -17,7 +17,7 @@ export async function getProfile() {
 
 // Оновлення особистих даних і профілю кандидата
 export async function updateProfile(profile) {
-  await apiRequest('/Profile/my/me', {
+  await apiRequest('/Profile/my', {
     method: 'PUT',
     body: JSON.stringify({
       about: profile.about.trim(),
