@@ -1054,7 +1054,7 @@ button {
 
 button:active { transform: scale(.975); }
 
-.auth-page, .home-page, .reviews-page, .candidate-dashboard {
+.auth-page, .welcome-page, .reviews-page, .candidate-dashboard {
   animation: jj-page-enter .48s cubic-bezier(.2,.7,.25,1) both;
 }
 
