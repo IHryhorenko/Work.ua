@@ -7,9 +7,10 @@ import {
   Navigate,
 } from 'react-router-dom';
 
+import { useEffect, useState } from 'react';
+
 import './App.css';
 
-// Сторінки авторизації
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import ChooseRolePage from './pages/ChooseRolePage';
@@ -18,28 +19,25 @@ import ResetPasswordPage from './pages/ResetPasswordPage';
 import VerifyEmailPage from './pages/VerifyEmailPage';
 import AuthCallbackPage from './pages/AuthCallbackPage';
 
-// Головна сторінка
 import HomePage from './pages/HomePage';
 import AboutPage from './pages/AboutPage';
 import ContactPage from './pages/ContactPage';
 
-// Кабінети
 import EmployerCabinet from './pages/EmployerCabinet';
 import CandidateDashboardPage from './pages/CandidateDashboardPage';
 
-// Вакансії
 import JobsPage from './pages/JobsPage';
 import VacancyPage from './pages/VacancyPage';
 import CreateVacancyPage from './pages/CreateVacancyPage';
 
-// Відгуки
 import MyApplicationsPage from './pages/MyApplicationsPage';
 import EmployerReviewsPage from './pages/EmployerReviewsPage';
 import CandidateReviewsPage from './pages/CandidateReviewsPage';
 
-// Компоненти
 import ProtectedRoute from './components/ProtectedRoute';
 import NotificationProvider from './components/NotificationProvider';
+
+import { getCurrentUser } from './services/authService';
 
 function NotFoundPage() {
   return (
@@ -50,15 +48,54 @@ function NotFoundPage() {
   );
 }
 
+function AccountRedirect() {
+  const [destination, setDestination] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function redirectUser() {
+      try {
+        const user = await getCurrentUser();
+
+        if (cancelled) return;
+
+        const isEmployer =
+          Boolean(user?.companyId) || Number(user?.role) === 1;
+
+        setDestination(
+          isEmployer ? '/employer' : '/dashboard-candidate'
+        );
+      } catch {
+        if (!cancelled) {
+          setDestination('/login');
+        }
+      }
+    }
+
+    redirectUser();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (!destination) {
+    return <p>Завантаження профілю...</p>;
+  }
+
+  return <Navigate to={destination} replace />;
+}
+
 export default function App() {
   return (
     <NotificationProvider>
       <BrowserRouter>
         <Routes>
-          {/* Публічні сторінки */}
           <Route path="/" element={<HomePage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
+
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/choose-role" element={<ChooseRolePage />} />
@@ -83,40 +120,44 @@ export default function App() {
             element={<AuthCallbackPage />}
           />
 
-          {/* Публічний перегляд вакансій */}
           <Route path="/jobs" element={<JobsPage />} />
           <Route path="/jobs/:id" element={<VacancyPage />} />
 
-          {/* Захищені сторінки */}
           <Route element={<ProtectedRoute />}>
-            {/* Кабінет кандидата */}
-            <Route path="/profile" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/profile" element={<AccountRedirect />} />
+            <Route path="/dashboard" element={<AccountRedirect />} />
+
             <Route
-              path="/dashboard"
+              path="/dashboard-candidate"
               element={<CandidateDashboardPage />}
             />
+
             <Route
               path="/candidate/reviews"
               element={<CandidateReviewsPage />}
             />
+
             <Route
               path="/my-applications"
               element={<MyApplicationsPage />}
             />
 
-            {/* Кабінет роботодавця */}
-            <Route path="/employer" element={<EmployerCabinet />} />
+            <Route
+              path="/employer"
+              element={<EmployerCabinet />}
+            />
+
             <Route
               path="/employer/reviews"
               element={<EmployerReviewsPage />}
             />
+
             <Route
               path="/create-vacancy"
               element={<CreateVacancyPage />}
             />
           </Route>
 
-          {/* 404 */}
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </BrowserRouter>
