@@ -1,0 +1,259 @@
+
+.admin-page {
+  min-height: 100vh;
+  background: #f5f7fa;
+  color: #202a36;
+  font-family: Arial, Helvetica, sans-serif;
+  text-align: left;
+}
+
+.admin-header {
+  min-height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 0 max(24px, calc((100% - 1120px) / 2));
+  background: #fff;
+  border-bottom: 1px solid #e4e9ef;
+}
+
+.admin-logo {
+  color: #0876c9;
+  font-size: 25px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.admin-nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.admin-nav a {
+  color: #465466;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.admin-nav a.active {
+  color: #0876c9;
+  font-weight: 700;
+}
+
+.admin-content {
+  width: min(100% - 40px, 1120px);
+  margin: 0 auto;
+  padding: 42px 0 60px;
+}
+
+.admin-heading {
+  margin-bottom: 28px;
+}
+
+.admin-eyebrow {
+  margin: 0 0 8px;
+  color: #0876c9;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.admin-heading h1 {
+  margin: 0 0 8px;
+  font-size: 32px;
+  color: #202a36;
+}
+
+.admin-heading > div > p:last-child {
+  color: #687586;
+  font-size: 14px;
+}
+
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+.admin-stat-card {
+  min-width: 0;
+  padding: 22px;
+  background: #fff;
+  border: 1px solid #e4e9ef;
+  border-radius: 12px;
+  box-shadow: 0 4px 18px rgba(20, 45, 75, 0.04);
+}
+
+.admin-stat-card p {
+  margin: 0 0 15px;
+  color: #687586;
+  font-size: 14px;
+}
+
+.admin-stat-card strong {
+  display: block;
+  margin-bottom: 10px;
+  color: #202a36;
+  font-size: 30px;
+}
+
+.admin-growth {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.admin-growth.positive {
+  color: #198754;
+}
+
+.admin-growth.negative {
+  color: #dc3545;
+}
+
+.admin-panel {
+  padding: 26px;
+  background: #fff;
+  border: 1px solid #e4e9ef;
+  border-radius: 12px;
+  box-shadow: 0 4px 18px rgba(20, 45, 75, 0.04);
+}
+
+.admin-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.admin-panel-heading h2 {
+  margin: 0 0 6px;
+  font-size: 19px;
+}
+
+.admin-panel-heading p {
+  margin: 0;
+  color: #687586;
+  font-size: 13px;
+}
+
+.admin-activity-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-activity-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 0;
+  border-top: 1px solid #e9edf2;
+}
+
+.admin-activity-indicator {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #0876c9;
+}
+
+.admin-activity-info {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.admin-activity-info strong {
+  overflow-wrap: anywhere;
+  color: #202a36;
+  font-size: 14px;
+}
+
+.admin-activity-info span,
+.admin-activity-item time {
+  color: #7b8795;
+  font-size: 12px;
+}
+
+.admin-activity-item time {
+  flex-shrink: 0;
+}
+
+.admin-empty,
+.admin-loading {
+  padding: 35px 15px;
+  color: #687586;
+  text-align: center;
+}
+
+.admin-error {
+  width: min(100% - 40px, 600px);
+  margin: 60px auto;
+  padding: 25px;
+  background: #fff;
+  border: 1px solid #f4caca;
+  border-radius: 10px;
+  color: #a52828;
+}
+
+.admin-error button {
+  padding: 10px 15px;
+  border: 0;
+  border-radius: 7px;
+  background: #0876c9;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 850px) {
+  .admin-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .admin-header {
+    padding: 0 14px;
+  }
+
+  .admin-nav {
+    gap: 12px;
+  }
+
+  .admin-nav a {
+    font-size: 12px;
+  }
+
+  .admin-content {
+    width: calc(100% - 28px);
+    padding-top: 28px;
+  }
+
+  .admin-heading h1 {
+    font-size: 27px;
+  }
+
+  .admin-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-panel {
+    padding: 20px 15px;
+  }
+
+  .admin-activity-item {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .admin-activity-item time {
+    width: 100%;
+    padding-left: 24px;
+  }
+}

@@ -94,22 +94,12 @@ export function resetPassword(token, password) {
 }
 
 // Отримання поточного користувача
-export function getCurrentUser() {
-  const user = localStorage.getItem('currentUser');
+export async function getCurrentUser() {
+  const user = await apiRequest('/Account/me');
 
-  if (!user) {
-    return Promise.reject(
-      new Error('Не вдалося отримати дані користувача. Увійдіть знову.')
-    );
-  }
+  localStorage.setItem('currentUser', JSON.stringify(user));
 
-  try {
-    return Promise.resolve(JSON.parse(user));
-  } catch {
-    return Promise.reject(
-      new Error('Дані користувача пошкоджені. Увійдіть знову.')
-    );
-  }
+  return user;
 }
 
 // Підтвердження пошти

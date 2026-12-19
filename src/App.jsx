@@ -34,6 +34,10 @@ import MyApplicationsPage from './pages/MyApplicationsPage';
 import EmployerReviewsPage from './pages/EmployerReviewsPage';
 import CandidateReviewsPage from './pages/CandidateReviewsPage';
 
+import AdminDashboardPage from './pages/admin/AdminDashboardPage';
+import AdminVacanciesPage from './pages/admin/AdminVacanciesPage';
+import AdminVacancyReviewPage from './pages/admin/AdminVacancyReviewPage';
+
 import ProtectedRoute from './components/ProtectedRoute';
 import NotificationProvider from './components/NotificationProvider';
 
@@ -60,12 +64,17 @@ function AccountRedirect() {
 
         if (cancelled) return;
 
-        const isEmployer =
-          Boolean(user?.companyId) || Number(user?.role) === 1;
-
-        setDestination(
-          isEmployer ? '/employer' : '/dashboard-candidate'
-        );
+        const role = Number(user?.role);
+        
+        if (role === 2) {
+          setDestination('/admin');
+        } else if (role === 1) {
+          setDestination('/employer');
+        } else if (role === 0) {
+          setDestination('/dashboard-candidate');
+        } else {
+          setDestination('/');
+        }
       } catch {
         if (!cancelled) {
           setDestination('/login');
@@ -156,6 +165,15 @@ export default function App() {
               path="/create-vacancy"
               element={<CreateVacancyPage />}
             />
+          </Route>
+
+          <Route element={<ProtectedRoute allowedRoles={[2]} />}>
+          <Route path="/admin" element={<AdminDashboardPage />} />
+          <Route path="/admin/vacancies" element={<AdminVacanciesPage />} />
+          <Route
+          path="/admin/vacancies/:id"
+          element={<AdminVacancyReviewPage />}
+          />
           </Route>
 
           <Route path="*" element={<NotFoundPage />} />

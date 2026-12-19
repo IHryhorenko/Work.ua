@@ -4,7 +4,7 @@ import { Navigate, Outlet } from 'react-router-dom';
 import { getCurrentUser } from '../services/authService';
 import { ApiError } from '../services/api';
 
-export default function ProtectedRoute() {
+export default function ProtectedRoute({ allowedRoles }) {
   const [status, setStatus] = useState('loading');
 
   useEffect(() => {
@@ -12,17 +12,28 @@ export default function ProtectedRoute() {
 
     async function checkUser() {
       try {
-        await getCurrentUser();
+        const user = await getCurrentUser();
 
-        if (!cancelled) {
-          setStatus('authenticated');
+        if (cancelled) return;
+
+        if (
+          allowedRoles &&
+          !allowedRoles.includes(Number(user?.role))
+        ) {
+          setStatus('forbidden');
+          return;
         }
+
+        setStatus('authenticated');
       } catch (error) {
         if (cancelled) return;
 
         if (error instanceof ApiError && error.status === 401) {
           setStatus('unauthenticated');
-        } else if (error instanceof ApiError && error.status === 403) {
+        } else if (
+          error instanceof ApiError &&
+          error.status === 403
+        ) {
           setStatus('forbidden');
         } else {
           setStatus('error');
@@ -35,10 +46,10 @@ export default function ProtectedRoute() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [allowedRoles]);
 
   if (status === 'loading') {
-    return <p>Checking authentication...</p>;
+    return <p>Завантаження профілю...</p>;
   }
 
   if (status === 'unauthenticated') {
@@ -46,11 +57,13 @@ export default function ProtectedRoute() {
   }
 
   if (status === 'forbidden') {
-    return <p>У вас немає доступу до цієї сторінки.</p>;
+    return <Navigate to="/" replace />;
   }
 
   if (status === 'error') {
-    return <p>Не вдалося перевірити авторизацію. Спробуйте пізніше.</p>;
+    return (
+      <p>Не вдалося перевірити авторизацію. Спробуйте пізніше.</p>
+    );
   }
 
   return <Outlet />;
