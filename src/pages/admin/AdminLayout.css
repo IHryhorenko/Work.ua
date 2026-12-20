@@ -1,0 +1,344 @@
+.al-page {
+  min-height: 100vh;
+  background: #f5f8f0;
+  color: #173b22;
+  font-family: 'Manrope', Arial, sans-serif;
+}
+
+/* Верхня панель */
+
+.al-topbar {
+  min-height: 86px;
+  padding: 0 4.5%;
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr) 150px;
+  align-items: center;
+  gap: 25px;
+  background: #f5f8f0;
+  border-bottom: 1px solid #e8eee2;
+}
+
+.al-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #91bd22;
+  font-size: 21px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.al-brand-icon {
+  width: 38px;
+  height: 32px;
+  display: block;
+  object-fit: contain;
+}
+
+.al-main-nav {
+  min-height: 52px;
+  padding: 0 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 3.5vw, 55px);
+  border-radius: 20px;
+  background: #fff;
+}
+
+.al-main-nav a,
+.al-main-nav button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #53614f;
+  font: inherit;
+  font-size: 13px;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color .2s ease;
+}
+
+.al-main-nav a:hover,
+.al-main-nav button:hover {
+  color: #91bd22;
+}
+
+.al-nav-search {
+  display: inline-grid;
+  place-items: center;
+}
+
+.al-topbar-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 15px;
+}
+
+.al-topbar-actions button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #53614f;
+  font-size: 23px;
+  cursor: pointer;
+}
+
+.al-topbar-actions button:hover {
+  background: #eaf3d5;
+  color: #85b31b;
+}
+
+.al-topbar-profile {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid #9dbb68;
+  border-radius: 50%;
+  color: #779a36;
+  font-size: 13px;
+}
+
+/* Компонування */
+
+.al-layout {
+  width: min(1480px, calc(100% - 64px));
+  margin: 0 auto;
+  padding: 30px 0 60px;
+  display: grid;
+  grid-template-columns: 330px minmax(0, 1fr);
+  align-items: start;
+  gap: 34px;
+}
+
+/* Ліва панель */
+
+.al-sidebar {
+  overflow: hidden;
+  border: 1px solid #8e9a87;
+  border-radius: 11px;
+  background: #fafbf8;
+}
+
+.al-sidebar-profile {
+  min-height: 270px;
+  padding: 25px 15px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid #d5dccf;
+}
+
+.al-avatar {
+  width: 145px;
+  height: 145px;
+  margin-bottom: 17px;
+  border-radius: 50%;
+  background: #d9d9d9;
+}
+
+.al-sidebar-profile h2 {
+  margin: 0 0 10px;
+  color: #173b22;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.al-profile-email {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #43513e;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.al-profile-email span {
+  font-size: 17px;
+}
+
+.al-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+}
+
+.al-sidebar-nav a,
+.al-sidebar-nav button {
+  min-height: 52px;
+  padding: 0 38px;
+  display: flex;
+  align-items: center;
+  border: 0;
+  border-bottom: 1px solid #d5dccf;
+  background: transparent;
+  color: #2f3d2f;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .2s ease;
+}
+
+.al-sidebar-nav a:last-child,
+.al-sidebar-nav button:last-child {
+  border-bottom: 0;
+}
+
+.al-sidebar-nav a:hover:not(.active),
+.al-sidebar-nav button:not(:disabled):hover {
+  background: #f0f5e7;
+}
+
+.al-sidebar-nav a.active {
+  background: #e5f1c2;
+}
+
+.al-sidebar-nav button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+/* Основна частина та заголовок */
+
+.al-main {
+  min-width: 0;
+}
+
+.al-heading {
+  min-height: 30px;
+  margin-bottom: 36px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.al-heading h1 {
+  margin: 0;
+  color: #173b22;
+  font-size: clamp(17px, 1.6vw, 21px);
+  font-weight: 800;
+}
+
+.al-heading p {
+  margin: 4px 0 0;
+  color: #43513e;
+  font-size: 12px;
+}
+
+.al-report-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 0;
+  border: 0;
+  background: transparent;
+  color: #43513e;
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.al-report-button span {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #a5d52a;
+  color: white;
+  font-size: 16px;
+}
+
+/* Адаптивність */
+
+@media (max-width: 1100px) {
+  .al-layout {
+    grid-template-columns: 270px minmax(0, 1fr);
+    gap: 22px;
+  }
+}
+
+@media (max-width: 800px) {
+  .al-topbar {
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    padding: 12px 20px;
+  }
+
+  .al-main-nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: flex-start;
+    overflow-x: auto;
+  }
+
+  .al-layout {
+    width: calc(100% - 32px);
+    grid-template-columns: 1fr;
+  }
+
+  .al-sidebar-profile {
+    min-height: 170px;
+  }
+
+  .al-avatar {
+    width: 85px;
+    height: 85px;
+  }
+
+  .al-sidebar-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .al-sidebar-nav a,
+  .al-sidebar-nav button {
+    min-height: 45px;
+    padding: 0 12px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 520px) {
+  .al-topbar {
+    padding: 12px;
+  }
+
+  .al-brand {
+    font-size: 17px;
+  }
+
+  .al-topbar-actions {
+    gap: 5px;
+  }
+
+  .al-main-nav {
+    gap: 18px;
+    padding: 0 12px;
+  }
+
+  .al-main-nav a,
+  .al-main-nav button {
+    font-size: 11px;
+  }
+
+  .al-layout {
+    width: calc(100% - 20px);
+    padding-top: 18px;
+  }
+
+  .al-heading {
+    flex-direction: column;
+  }
+}

@@ -1,46 +1,54 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 
-import { getAdminVacancies } from '../../services/adminService';
+import {
+  getAdminStats,
+  getAdminVacancies,
+} from '../../services/adminService';
+
+import AdminLayout from './AdminLayout';
+import {
+  categoryNames,
+  formatDate,
+  getName,
+  getStatusLabel,
+} from './vacancyDictionaries';
 
 import './AdminVacanciesPage.css';
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 8;
 
-const statusOptions = [
-  { value: '', label: 'Усі статуси' },
-  { value: '0', label: 'Статус 0' },
-  { value: '1', label: 'Статус 1' },
-  { value: '2', label: 'Статус 2' },
-  { value: '3', label: 'Статус 3' },
-  { value: '4', label: 'Статус 4' },
+const statItems = [
+  {
+    key: 'total',
+    title: 'Усього вакансій',
+    getValue: (s) => s?.vacancies?.total,
+  },
+  {
+    key: 'approved',
+    title: 'Схвалено',
+    getValue: (s) => s?.vacancies?.approved ?? s?.approvedVacancies,
+  },
+  {
+    key: 'rejected',
+    title: 'Відхилено',
+    getValue: (s) => s?.vacancies?.rejected ?? s?.rejectedVacancies,
+  },
+  {
+    key: 'pending',
+    title: 'Очікують',
+    getValue: (s) =>
+      s?.vacancies?.pending ??
+      s?.pendingVacancies ??
+      s?.moderation?.total,
+  },
 ];
 
-function formatDate(value) {
-  if (!value) return 'Дата невідома';
-
-  return new Date(value).toLocaleDateString('uk-UA');
-}
-
-function getStatusLabel(status) {
-  if (status === null || status === undefined) {
-    return 'Невідомо';
-  }
-
-  return `Статус ${status}`;
-}
-
 export default function AdminVacanciesPage() {
-  const [vacancies, setVacancies] = useState([]);
-  const [searchInput, setSearchInput] = useState('');
-  const [cityInput, setCityInput] = useState('');
-  const [statusInput, setStatusInput] = useState('');
+  const location = useLocation();
 
-  const [filters, setFilters] = useState({
-    search: '',
-    city: '',
-    status: '',
-  });
+  const [stats, setStats] = useState(null);
+  const [vacancies, setVacancies] = useState([]);
 
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -48,6 +56,23 @@ export default function AdminVacanciesPage() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  // повідомлення після рішення на сторінці перевірки
+  const message = location.state?.message;
+
+  useEffect(() => {
+    let cancelled = false;
+
+    getAdminStats()
+      .then((data) => {
+        if (!cancelled) setStats(data);
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -58,35 +83,24 @@ export default function AdminVacanciesPage() {
 
       try {
         const data = await getAdminVacancies({
-          search: filters.search,
-          city: filters.city,
-          status: filters.status,
           page,
           pageSize: PAGE_SIZE,
         });
 
         if (cancelled) return;
 
-        const items = Array.isArray(data)
-          ? data
-          : data?.items || [];
+        const items = Array.isArray(data) ? data : data?.items || [];
 
         setVacancies(items);
         setTotalPages(
-          Array.isArray(data)
-            ? 1
-            : Math.max(1, data?.totalPages || 1)
+          Array.isArray(data) ? 1 : Math.max(1, data?.totalPages || 1)
         );
         setTotalCount(
-          Array.isArray(data)
-            ? items.length
-            : data?.totalCount ?? items.length
+          Array.isArray(data) ? items.length : data?.totalCount ?? items.length
         );
       } catch (err) {
         if (!cancelled) {
-          setError(
-            err.message || 'Не вдалося завантажити вакансії.'
-          );
+          setError(err.message || 'Не вдалося завантажити вакансії.');
         }
       } finally {
         if (!cancelled) {
@@ -100,219 +114,110 @@ export default function AdminVacanciesPage() {
     return () => {
       cancelled = true;
     };
-  }, [filters, page]);
+  }, [page]);
 
-  function handleSearch(event) {
-    event.preventDefault();
-
-    setPage(1);
-    setFilters({
-      search: searchInput.trim(),
-      city: cityInput.trim(),
-      status: statusInput,
-    });
-  }
-
-  function handleReset() {
-    setSearchInput('');
-    setCityInput('');
-    setStatusInput('');
-    setPage(1);
-    setFilters({
-      search: '',
-      city: '',
-      status: '',
-    });
-  }
+  const from = vacancies.length ? (page - 1) * PAGE_SIZE + 1 : 0;
+  const to = vacancies.length ? from + vacancies.length - 1 : 0;
 
   return (
-    <main className="admin-page">
-      <header className="admin-header">
-        <Link to="/admin" className="admin-logo">
-          JellyJob
-        </Link>
+    <AdminLayout active="vacancies" title="Адміністративна панель">
 
-        <nav className="admin-nav">
-          <Link to="/admin">
-            Головна
-          </Link>
+      {message && <div className="avl-notice">{message}</div>}
 
-          <Link to="/admin/vacancies" className="active">
-            Вакансії
-          </Link>
-        </nav>
-      </header>
+      <section className="avl-stats">
+        {statItems.map((item) => (
+          <article className="avl-stat" key={item.key}>
+            <p>{item.title}</p>
+            <strong>{item.getValue(stats) ?? 0}</strong>
+          </article>
+        ))}
+      </section>
 
-      <div className="admin-content">
-        <div className="admin-heading">
-          <div>
-            <p className="admin-eyebrow">АДМІНІСТРУВАННЯ</p>
-            <h1>Вакансії</h1>
-            <p>
-              Перегляд вакансій, їхніх статусів та деталей.
-            </p>
+      <section className="avl-panel">
+        <h2>Вакансії на модерацію</h2>
+
+        {error && <div className="avl-error">{error}</div>}
+
+        {loading ? (
+          <div className="avl-empty">Завантаження вакансій...</div>
+        ) : vacancies.length === 0 ? (
+          <div className="avl-empty">Вакансій не знайдено.</div>
+        ) : (
+          <div className="avl-table">
+
+            <div className="avl-row avl-head">
+              <span>Вакансія</span>
+              <span>Компанія</span>
+              <span>Категорія</span>
+              <span>Дата подачі</span>
+              <span>Статус</span>
+              <span />
+            </div>
+
+            {vacancies.map((vacancy) => (
+              <article className="avl-row" key={vacancy.id}>
+                <span className="avl-title">
+                  {vacancy.title || 'Без назви'}
+                </span>
+
+                <span className="avl-company">
+                  {vacancy.companyName || 'Не вказано'}
+                </span>
+
+                <span className="avl-category">
+                  {vacancy.categoryName ||
+                    getName(categoryNames, vacancy.category, '—')}
+                </span>
+
+                <span className="avl-date">
+                  {formatDate(vacancy.createdAt)}
+                </span>
+
+                <span className="avl-status">
+                  {getStatusLabel(vacancy.status)}
+                </span>
+
+                <Link
+                  to={`/admin/vacancies/${vacancy.id}`}
+                  className="avl-review-button"
+                >
+                  Перевірити
+                </Link>
+              </article>
+            ))}
+
           </div>
+        )}
+      </section>
+
+      {!loading && totalCount > 0 && (
+        <div className="avl-footer">
+          <span>
+            Показано {from}–{to} з {totalCount}
+          </span>
+
+          {page > 1 && (
+            <button
+              type="button"
+              aria-label="Попередня сторінка"
+              onClick={() => setPage((current) => current - 1)}
+            >
+              ⟵
+            </button>
+          )}
+
+          {page < totalPages && (
+            <button
+              type="button"
+              aria-label="Наступна сторінка"
+              onClick={() => setPage((current) => current + 1)}
+            >
+              ⟶
+            </button>
+          )}
         </div>
+      )}
 
-        <section className="admin-panel">
-          <div className="admin-panel-heading">
-            <div>
-              <h2>Список вакансій</h2>
-              <p>
-                Усього знайдено: {totalCount}
-              </p>
-            </div>
-          </div>
-
-          <form
-            className="admin-vacancy-filters"
-            onSubmit={handleSearch}
-          >
-            <label>
-              Пошук
-              <input
-                type="text"
-                value={searchInput}
-                onChange={(event) => setSearchInput(event.target.value)}
-                placeholder="Назва вакансії або компанія"
-              />
-            </label>
-
-            <label>
-              Місто
-              <input
-                type="text"
-                value={cityInput}
-                onChange={(event) => setCityInput(event.target.value)}
-                placeholder="Введіть місто"
-              />
-            </label>
-
-            <label>
-              Статус
-              <select
-                value={statusInput}
-                onChange={(event) => setStatusInput(event.target.value)}
-              >
-                {statusOptions.map((option) => (
-                  <option
-                    key={option.value}
-                    value={option.value}
-                  >
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <div className="admin-filter-actions">
-              <button type="submit" className="admin-primary-button">
-                Знайти
-              </button>
-
-              <button
-                type="button"
-                className="admin-secondary-button"
-                onClick={handleReset}
-              >
-                Скинути
-              </button>
-            </div>
-          </form>
-
-          {error && (
-            <div className="admin-list-error">
-              {error}
-            </div>
-          )}
-
-          {loading ? (
-            <div className="admin-empty">
-              Завантаження вакансій...
-            </div>
-          ) : vacancies.length === 0 ? (
-            <div className="admin-empty">
-              Вакансій не знайдено.
-            </div>
-          ) : (
-            <div className="admin-table-wrapper">
-              <table className="admin-vacancies-table">
-                <thead>
-                  <tr>
-                    <th>Вакансія</th>
-                    <th>Компанія</th>
-                    <th>Місто</th>
-                    <th>Статус</th>
-                    <th>Створено</th>
-                    <th></th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {vacancies.map((vacancy) => (
-                    <tr key={vacancy.id}>
-                      <td>
-                        <strong>{vacancy.title || 'Без назви'}</strong>
-                      </td>
-
-                      <td>
-                        {vacancy.companyName || 'Не вказано'}
-                      </td>
-
-                      <td>
-                        {vacancy.city || 'Не вказано'}
-                      </td>
-
-                      <td>
-                        <span className="admin-status">
-                          {getStatusLabel(vacancy.status)}
-                        </span>
-                      </td>
-
-                      <td>
-                        {formatDate(vacancy.createdAt)}
-                      </td>
-
-                      <td>
-                        <Link
-                          className="admin-details-link"
-                          to={`/admin/vacancies/${vacancy.id}`}
-                        >
-                          Деталі
-                        </Link>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-
-          {!loading && totalPages > 1 && (
-            <div className="admin-pagination">
-              <button
-                type="button"
-                disabled={page <= 1}
-                onClick={() => setPage((current) => current - 1)}
-              >
-                Назад
-              </button>
-
-              <span>
-                Сторінка {page} з {totalPages}
-              </span>
-
-              <button
-                type="button"
-                disabled={page >= totalPages}
-                onClick={() => setPage((current) => current + 1)}
-              >
-                Далі
-              </button>
-            </div>
-          )}
-        </section>
-      </div>
-    </main>
+    </AdminLayout>
   );
 }

@@ -22,10 +22,6 @@ export default function LoginPage() {
   try {
     const loginData = await login(email, password);
 
-    console.log('Login response:', loginData);
-    console.log('User:', loginData?.user);
-    console.log('Role:', loginData?.user?.role);
-
     const user = loginData?.user;
     const role = Number(user?.role);
 

@@ -9,12 +9,11 @@ import {
 
 import { getCurrentUser } from '../../services/authService';
 
+import { getStatusLabel } from './vacancyDictionaries';
+
 import './AdminDashboardPage.css';
 
-/*
-  Картки статистики за макетом: Усього вакансій / На модерації / Користувачі / Компанії.
-  Якщо бекенд повертає лічильник "на модерації" під іншим ключем — змініть getValue.
-*/
+
 const statItems = [
   {
     key: 'vacancies',
@@ -40,14 +39,6 @@ const statItems = [
     getValue: (s) => s?.companies?.total,
   },
 ];
-
-/* Підлаштуйте під enum статусів вашого бекенду */
-const statusLabels = {
-  0: 'Чернетка',
-  1: 'Очікує',
-  2: 'Опубліковано',
-  3: 'Відхилено',
-};
 
 const WEEK_LABELS = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'нд'];
 
@@ -79,19 +70,7 @@ function getTimeAgo(value) {
   return `${Math.floor(hours / 24)} дн тому`;
 }
 
-function getStatusLabel(status) {
-  if (status === null || status === undefined) {
-    return 'Невідомо';
-  }
-
-  if (typeof status === 'string' && Number.isNaN(Number(status))) {
-    return status;
-  }
-
-  return statusLabels[status] ?? `Статус ${status}`;
-}
-
-/* Кількість подій за останні 7 днів по днях тижня (пн → нд) */
+/* Кількість подій за останні 7 днів*/
 function getWeekCounts(items) {
   const counts = Array(7).fill(0);
   const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
@@ -212,7 +191,6 @@ export default function AdminDashboardPage() {
     };
   }, []);
 
-  /* Замініть на вашу реальну логіку виходу (очищення токена тощо) */
   function handleLogout() {
     localStorage.removeItem('token');
     navigate('/login');

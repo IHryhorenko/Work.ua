@@ -1,207 +1,213 @@
-.admin-vacancy-filters {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr auto;
-  align-items: end;
-  gap: 14px;
-  margin-bottom: 25px;
+.avl-notice {
+  margin-bottom: 20px;
+  padding: 11px 16px;
+  border: 1px solid #c9dd8c;
+  border-radius: 12px;
+  background: #eef6d6;
+  color: #3b5420;
+  font-size: 12px;
 }
 
-.admin-vacancy-filters label {
+/* Картки статистики */
+
+.avl-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 26px;
+}
+
+.avl-stat {
+  min-height: 118px;
+  padding: 20px 18px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  color: #465466;
-  font-size: 13px;
-  font-weight: 700;
+  justify-content: center;
+  border: 1px solid #8e9a87;
+  border-radius: 15px;
 }
 
-.admin-vacancy-filters input,
-.admin-vacancy-filters select {
-  width: 100%;
-  min-width: 0;
-  height: 42px;
-  padding: 0 12px;
-  border: 1px solid #d6dee7;
-  border-radius: 7px;
-  background: #fff;
-  color: #202a36;
-  font-size: 13px;
-  outline: none;
-}
-
-.admin-vacancy-filters input:focus,
-.admin-vacancy-filters select:focus {
-  border-color: #1685d1;
-  box-shadow: 0 0 0 3px rgba(22, 133, 209, 0.1);
-}
-
-.admin-filter-actions {
-  display: flex;
-  gap: 8px;
-}
-
-.admin-primary-button,
-.admin-secondary-button {
-  height: 42px;
-  padding: 0 15px;
-  border-radius: 7px;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.admin-primary-button {
-  border: 1px solid #0876c9;
-  background: #0876c9;
-  color: #fff;
-}
-
-.admin-primary-button:hover {
-  background: #0665ad;
-}
-
-.admin-secondary-button {
-  border: 1px solid #d6dee7;
-  background: #fff;
-  color: #465466;
-}
-
-.admin-secondary-button:hover {
-  background: #f5f7fa;
-}
-
-.admin-table-wrapper {
-  width: 100%;
-  overflow-x: auto;
-}
-
-.admin-vacancies-table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-}
-
-.admin-vacancies-table th {
-  padding: 14px 12px;
-  border-bottom: 1px solid #e4e9ef;
-  background: #f8fafc;
-  color: #687586;
+.avl-stat p {
+  margin: 0 0 10px;
+  color: #2f3d2f;
   font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
 }
 
-.admin-vacancies-table td {
-  padding: 16px 12px;
-  border-bottom: 1px solid #e9edf2;
-  color: #465466;
-  font-size: 13px;
-  vertical-align: middle;
+.avl-stat strong {
+  color: #111;
+  font-size: 20px;
+  font-weight: 800;
 }
 
-.admin-vacancies-table td strong {
-  color: #202a36;
-  font-size: 13px;
+/* Таблиця */
+
+.avl-panel {
+  margin-top: 60px;
+  padding: 22px 18px 10px;
+  border: 1px solid #8e9a87;
+  border-radius: 17px;
 }
 
-.admin-status {
-  display: inline-block;
-  padding: 5px 9px;
-  border: 1px solid #dce4ec;
-  border-radius: 6px;
-  background: #f5f7fa;
-  color: #465466;
+.avl-panel h2 {
+  margin: 0 0 18px;
+  color: #173b22;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.avl-row {
+  min-height: 65px;
+  padding: 0 18px;
+  margin: 0 -18px;
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, .9fr)
+    minmax(0, 1fr) minmax(0, .8fr) 110px;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid #d5dccf;
+  color: #2f3d2f;
   font-size: 12px;
+  transition: background .2s ease;
+}
+
+.avl-row:not(.avl-head):hover {
+  background: #edf5d9;
+}
+
+.avl-head {
+  min-height: 40px;
+  border-top: 0;
+  color: #2f3d2f;
+}
+
+.avl-row > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.admin-details-link {
-  color: #0876c9;
-  font-size: 13px;
-  font-weight: 700;
+.avl-status {
+  text-align: right;
+}
+
+.avl-review-button {
+  justify-self: end;
+  padding: 5px 16px;
+  border: 1px solid #7f8c78;
+  border-radius: 20px;
+  color: #2f3d2f;
+  font-size: 11px;
   text-decoration: none;
   white-space: nowrap;
+  transition: background .2s ease;
 }
 
-.admin-details-link:hover {
-  text-decoration: underline;
+.avl-review-button:hover {
+  background: #e5f1c2;
 }
 
-.admin-list-error {
-  margin-bottom: 18px;
-  padding: 13px 15px;
-  border: 1px solid #f4caca;
-  border-radius: 7px;
-  background: #fff5f5;
-  color: #a52828;
-  font-size: 13px;
-}
+/* Футер */
 
-.admin-pagination {
+.avl-footer {
+  margin-top: 8px;
+  padding-left: 18px;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 18px;
-  margin-top: 24px;
+  gap: 14px;
+  color: #2f3d2f;
+  font-size: 11px;
 }
 
-.admin-pagination button {
-  min-width: 85px;
-  padding: 9px 13px;
-  border: 1px solid #d6dee7;
-  border-radius: 7px;
-  background: #fff;
-  color: #465466;
-  font-size: 13px;
-  font-weight: 700;
+.avl-footer button {
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: #2f3d2f;
+  font-size: 20px;
   cursor: pointer;
 }
 
-.admin-pagination button:hover:not(:disabled) {
-  border-color: #0876c9;
-  color: #0876c9;
+.avl-footer button:hover {
+  color: #85b31b;
 }
 
-.admin-pagination button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+/* Стани */
+
+.avl-empty {
+  padding: 35px 10px;
+  color: #778273;
+  font-size: 12px;
+  text-align: center;
 }
 
-.admin-pagination span {
-  color: #687586;
-  font-size: 13px;
+.avl-error {
+  margin-bottom: 14px;
+  padding: 11px 14px;
+  border: 1px solid #f0c7c7;
+  border-radius: 12px;
+  background: #fff3f3;
+  color: #a52828;
+  font-size: 12px;
 }
 
-@media (max-width: 900px) {
-  .admin-vacancy-filters {
+/* Адаптивність */
+
+@media (max-width: 1100px) {
+  .avl-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .admin-filter-actions {
-    align-self: end;
+  .avl-panel {
+    margin-top: 40px;
   }
 }
 
-@media (max-width: 640px) {
-  .admin-vacancy-filters {
-    grid-template-columns: 1fr;
+@media (max-width: 700px) {
+  .avl-head {
+    display: none;
   }
 
-  .admin-filter-actions {
-    width: 100%;
+  .avl-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'title status'
+      'company button'
+      'meta meta';
+    row-gap: 4px;
+    padding-top: 10px;
+    padding-bottom: 10px;
   }
 
-  .admin-filter-actions button {
-    flex: 1;
+  .avl-title { grid-area: title; }
+  .avl-company { grid-area: company; color: #778273; }
+  .avl-status { grid-area: status; }
+  .avl-review-button { grid-area: button; }
+  .avl-category,
+  .avl-date {
+    grid-area: meta;
+    color: #778273;
+    font-size: 11px;
   }
+  .avl-category { display: none; }
+}
 
-  .admin-pagination {
+@media (max-width: 520px) {
+  .avl-stats {
     gap: 10px;
   }
 
-  .admin-pagination button {
-    min-width: 65px;
-    padding: 9px;
+  .avl-stat {
+    min-height: 100px;
+    padding: 15px 12px;
+  }
+
+  .avl-panel {
+    padding: 16px 12px 8px;
+  }
+
+  .avl-row {
+    margin: 0 -12px;
+    padding-left: 12px;
+    padding-right: 12px;
   }
 }
