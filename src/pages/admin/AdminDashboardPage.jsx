@@ -7,12 +7,12 @@ import {
   getAdminVacancies,
 } from '../../services/adminService';
 
+import SiteHeader from '../../components/SiteHeader';
 import { getCurrentUser } from '../../services/authService';
 
 import { getStatusLabel } from './vacancyDictionaries';
 
 import './AdminDashboardPage.css';
-
 
 const statItems = [
   {
@@ -226,59 +226,7 @@ export default function AdminDashboardPage() {
   return (
     <main className="admin-dashboard">
 
-      {/* Верхня навігація */}
-      <header className="admin-topbar">
-
-        <Link to="/admin" className="admin-brand">
-          <img
-            src="/jellyjob-mark.svg"
-            alt=""
-            className="admin-brand-icon"
-          />
-          <span>JellyJob</span>
-        </Link>
-
-        <nav className="admin-main-nav">
-          <Link to="/">Головна</Link>
-          <Link to="/jobs">Знайти роботу</Link>
-          <Link to="/about">Про нас</Link>
-          <Link to="/contact">Зв'язатися з нами</Link>
-
-          <button type="button" className="admin-nav-language">
-            Українська <span>⌄</span>
-          </button>
-
-          <button
-            type="button"
-            className="admin-nav-search"
-            aria-label="Пошук"
-          >
-            <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true">
-              <circle
-                cx="8.5"
-                cy="8.5"
-                r="5.5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-              />
-              <path
-                d="M13 13l4.5 4.5"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-            </svg>
-          </button>
-        </nav>
-
-        <div className="admin-topbar-actions">
-          <button type="button" aria-label="Обране">☆</button>
-          <button type="button" aria-label="Сповіщення">♧</button>
-          <span className="admin-topbar-profile">●</span>
-        </div>
-
-      </header>
+      <SiteHeader />
 
       <div className="admin-dashboard-layout">
 

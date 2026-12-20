@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
+import SiteHeader from '../../components/SiteHeader';
 import { getCurrentUser } from '../../services/authService';
 
 import './AdminLayout.css';
-
-/*Спільна оболонка адмін-сторінок: верхня навігація + ліва панель + заголовок*/
 
 const sidebarItems = [
   { key: 'dashboard', label: 'Панель', to: '/admin' },
@@ -40,6 +39,7 @@ export default function AdminLayout({
     };
   }, []);
 
+  /* Замініть на вашу реальну логіку виходу (очищення токена тощо) */
   function handleLogout() {
     localStorage.removeItem('token');
     navigate('/login');
@@ -48,48 +48,7 @@ export default function AdminLayout({
   return (
     <main className="al-page">
 
-      <header className="al-topbar">
-        <Link to="/admin" className="al-brand">
-          <img src="/jellyjob-mark.svg" alt="" className="al-brand-icon" />
-          <span>JellyJob</span>
-        </Link>
-
-        <nav className="al-main-nav">
-          <Link to="/">Головна</Link>
-          <Link to="/jobs">Знайти роботу</Link>
-          <Link to="/about">Про нас</Link>
-          <Link to="/contact">Зв'язатися з нами</Link>
-
-          <button type="button" className="al-nav-language">
-            Українська <span>⌄</span>
-          </button>
-
-          <button type="button" className="al-nav-search" aria-label="Пошук">
-            <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true">
-              <circle
-                cx="8.5"
-                cy="8.5"
-                r="5.5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-              />
-              <path
-                d="M13 13l4.5 4.5"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-            </svg>
-          </button>
-        </nav>
-
-        <div className="al-topbar-actions">
-          <button type="button" aria-label="Обране">☆</button>
-          <button type="button" aria-label="Сповіщення">♧</button>
-          <span className="al-topbar-profile">●</span>
-        </div>
-      </header>
+      <SiteHeader />
 
       <div className="al-layout">
 

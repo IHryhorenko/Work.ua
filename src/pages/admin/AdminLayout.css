@@ -5,107 +5,6 @@
   font-family: 'Manrope', Arial, sans-serif;
 }
 
-/* Верхня панель */
-
-.al-topbar {
-  min-height: 86px;
-  padding: 0 4.5%;
-  display: grid;
-  grid-template-columns: 190px minmax(0, 1fr) 150px;
-  align-items: center;
-  gap: 25px;
-  background: #f5f8f0;
-  border-bottom: 1px solid #e8eee2;
-}
-
-.al-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: #91bd22;
-  font-size: 21px;
-  font-weight: 800;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.al-brand-icon {
-  width: 38px;
-  height: 32px;
-  display: block;
-  object-fit: contain;
-}
-
-.al-main-nav {
-  min-height: 52px;
-  padding: 0 25px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(18px, 3.5vw, 55px);
-  border-radius: 20px;
-  background: #fff;
-}
-
-.al-main-nav a,
-.al-main-nav button {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #53614f;
-  font: inherit;
-  font-size: 13px;
-  text-decoration: none;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: color .2s ease;
-}
-
-.al-main-nav a:hover,
-.al-main-nav button:hover {
-  color: #91bd22;
-}
-
-.al-nav-search {
-  display: inline-grid;
-  place-items: center;
-}
-
-.al-topbar-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 15px;
-}
-
-.al-topbar-actions button {
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: #53614f;
-  font-size: 23px;
-  cursor: pointer;
-}
-
-.al-topbar-actions button:hover {
-  background: #eaf3d5;
-  color: #85b31b;
-}
-
-.al-topbar-profile {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border: 1px solid #9dbb68;
-  border-radius: 50%;
-  color: #779a36;
-  font-size: 13px;
-}
-
 /* Компонування */
 
 .al-layout {
@@ -270,19 +169,6 @@
 }
 
 @media (max-width: 800px) {
-  .al-topbar {
-    grid-template-columns: 1fr auto;
-    gap: 12px;
-    padding: 12px 20px;
-  }
-
-  .al-main-nav {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    justify-content: flex-start;
-    overflow-x: auto;
-  }
-
   .al-layout {
     width: calc(100% - 32px);
     grid-template-columns: 1fr;
@@ -311,28 +197,6 @@
 }
 
 @media (max-width: 520px) {
-  .al-topbar {
-    padding: 12px;
-  }
-
-  .al-brand {
-    font-size: 17px;
-  }
-
-  .al-topbar-actions {
-    gap: 5px;
-  }
-
-  .al-main-nav {
-    gap: 18px;
-    padding: 0 12px;
-  }
-
-  .al-main-nav a,
-  .al-main-nav button {
-    font-size: 11px;
-  }
-
   .al-layout {
     width: calc(100% - 20px);
     padding-top: 18px;
