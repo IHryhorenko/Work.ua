@@ -1,4 +1,3 @@
-
 .admin-dashboard {
   min-height: 100vh;
   background: #f5f8f0;
@@ -53,16 +52,33 @@
   background: #fff;
 }
 
-.admin-main-nav a {
+.admin-main-nav a,
+.admin-main-nav button {
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: #53614f;
+  font: inherit;
   font-size: 13px;
   text-decoration: none;
   white-space: nowrap;
+  cursor: pointer;
   transition: color .2s ease;
 }
 
-.admin-main-nav a:hover {
+.admin-main-nav a:hover,
+.admin-main-nav button:hover {
   color: #91bd22;
+}
+
+.admin-nav-language span {
+  margin-left: 2px;
+  font-size: 13px;
+}
+
+.admin-nav-search {
+  display: inline-grid;
+  place-items: center;
 }
 
 .admin-topbar-actions {
@@ -116,9 +132,9 @@
 
 .admin-sidebar {
   overflow: hidden;
-  border: 1px solid #b9c3b0;
+  border: 1px solid #8e9a87;
   border-radius: 11px;
-  background: rgba(255, 255, 255, .55);
+  background: #fafbf8;
 }
 
 .admin-sidebar-profile {
@@ -132,20 +148,11 @@
 }
 
 .admin-avatar {
-  width: 135px;
-  height: 135px;
+  width: 145px;
+  height: 145px;
   margin-bottom: 17px;
-  display: grid;
-  place-items: center;
   border-radius: 50%;
   background: #d9d9d9;
-  color: #fff;
-  font-size: 46px;
-  font-weight: 700;
-}
-
-.admin-avatar span {
-  opacity: 0;
 }
 
 .admin-sidebar-profile h2 {
@@ -160,7 +167,7 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  color: #596653;
+  color: #43513e;
   font-size: 12px;
   overflow-wrap: anywhere;
 }
@@ -178,15 +185,14 @@
 
 .admin-sidebar-nav a,
 .admin-sidebar-nav button {
-  min-height: 51px;
-  padding: 0 30px;
+  min-height: 52px;
+  padding: 0 38px;
   display: flex;
   align-items: center;
-  gap: 13px;
   border: 0;
   border-bottom: 1px solid #d5dccf;
   background: transparent;
-  color: #596653;
+  color: #2f3d2f;
   font: inherit;
   font-size: 13px;
   text-align: left;
@@ -200,7 +206,8 @@
   border-bottom: 0;
 }
 
-.admin-sidebar-nav a:hover:not(.active) {
+.admin-sidebar-nav a:hover:not(.active),
+.admin-sidebar-nav button:not(:disabled):hover {
   background: #f0f5e7;
 }
 
@@ -213,13 +220,6 @@
   cursor: default;
 }
 
-.admin-sidebar-nav span {
-  width: 17px;
-  color: #789c35;
-  font-size: 17px;
-  text-align: center;
-}
-
 /* Заголовок */
 
 .admin-dashboard-main {
@@ -227,26 +227,18 @@
 }
 
 .admin-dashboard-heading {
-  min-height: 45px;
-  margin-bottom: 26px;
+  min-height: 30px;
+  margin-bottom: 36px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
 }
 
-.admin-dashboard-eyebrow {
-  margin: 0 0 5px;
-  color: #789c35;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: .12em;
-}
-
 .admin-dashboard-heading h1 {
   margin: 0;
   color: #173b22;
-  font-size: clamp(20px, 2vw, 27px);
+  font-size: clamp(17px, 1.6vw, 21px);
   font-weight: 800;
 }
 
@@ -257,21 +249,21 @@
   padding: 5px 0;
   border: 0;
   background: transparent;
-  color: #596653;
+  color: #43513e;
   font: inherit;
   font-size: 12px;
   white-space: nowrap;
 }
 
 .admin-report-button span {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   display: grid;
   place-items: center;
   border-radius: 50%;
   background: #a5d52a;
   color: white;
-  font-size: 17px;
+  font-size: 16px;
 }
 
 /* Картки статистики */
@@ -279,142 +271,103 @@
 .admin-dashboard-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 17px;
+  gap: 26px;
 }
 
 .admin-dashboard-stat {
-  min-height: 125px;
-  padding: 23px 18px;
+  min-height: 118px;
+  padding: 20px 18px;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  border: 1px solid #b9c3b0;
-  border-radius: 17px;
-  background: rgba(255, 255, 255, .25);
+  border: 1px solid #8e9a87;
+  border-radius: 15px;
+  background: transparent;
 }
 
 .admin-dashboard-stat p {
-  margin: 0 0 8px;
-  color: #596653;
+  margin: 0 0 10px;
+  color: #2f3d2f;
   font-size: 12px;
 }
 
 .admin-dashboard-stat strong {
   color: #111;
-  font-size: 23px;
+  font-size: 20px;
   font-weight: 800;
-}
-
-.admin-dashboard-stat span {
-  margin-top: 7px;
-  color: #789c35;
-  font-size: 10px;
-  font-weight: 700;
 }
 
 /* Нижні блоки */
 
 .admin-dashboard-bottom {
-  margin-top: 75px;
+  margin-top: 60px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: start;
+  align-items: stretch;
   gap: 24px;
 }
 
 .admin-dashboard-panel {
   min-width: 0;
   min-height: 285px;
-  padding: 20px 17px;
-  border: 1px solid #b9c3b0;
-  border-radius: 17px;
-  background: rgba(255, 255, 255, .2);
-}
-
-.admin-dashboard-panel-heading {
-  margin-bottom: 15px;
+  padding: 22px 18px 18px;
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
+  flex-direction: column;
+  border: 1px solid #8e9a87;
+  border-radius: 17px;
+  background: transparent;
 }
 
-.admin-dashboard-panel-heading h2 {
-  margin: 0 0 7px;
+.admin-panel-title {
+  margin: 0 0 18px;
   color: #173b22;
   font-size: 17px;
   font-weight: 800;
 }
 
-.admin-dashboard-panel-heading p {
-  margin: 0;
-  color: #778273;
-  font-size: 11px;
-}
+/* Вакансії на модерацію (таблиця) */
 
-.admin-dashboard-panel-heading > a {
-  color: #789c35;
-  font-size: 11px;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-/* Вакансії */
-
-.admin-dashboard-vacancies {
+.admin-vacancy-table {
   display: flex;
   flex-direction: column;
 }
 
-.admin-dashboard-vacancy {
-  min-height: 65px;
+.admin-vacancy-row {
+  min-height: 56px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, .8fr) 100px;
   align-items: center;
-  gap: 8px 12px;
+  gap: 10px;
   border-bottom: 1px solid #d5dccf;
-}
-
-.admin-vacancy-info {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.admin-vacancy-info strong {
-  overflow: hidden;
-  color: #43513e;
+  color: #2f3d2f;
   font-size: 11px;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-.admin-vacancy-info span {
+.admin-vacancy-head {
+  min-height: 40px;
+  color: #43513e;
+}
+
+.admin-vacancy-row > span {
   overflow: hidden;
-  color: #778273;
-  font-size: 10px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.admin-vacancy-status {
-  color: #778273;
-  font-size: 10px;
-  white-space: nowrap;
+.admin-vacancy-row:last-child {
+  border-bottom: 0;
 }
 
 .admin-review-button {
-  grid-column: 2;
-  grid-row: 1;
-  padding: 4px 11px;
-  border: 1px solid #9daa91;
+  justify-self: end;
+  padding: 5px 13px;
+  border: 1px solid #7f8c78;
   border-radius: 20px;
-  color: #596653;
+  color: #2f3d2f;
   font-size: 10px;
   text-decoration: none;
   white-space: nowrap;
+  transition: background .2s ease;
 }
 
 .admin-review-button:hover {
@@ -422,11 +375,12 @@
 }
 
 .admin-panel-footer-link {
-  margin-top: 15px;
+  margin-top: auto;
+  padding-top: 14px;
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  color: #596653;
+  color: #2f3d2f;
   font-size: 11px;
   text-decoration: none;
 }
@@ -440,49 +394,51 @@
 .admin-dashboard-activity {
   display: flex;
   flex-direction: column;
-}
-
-.admin-dashboard-activity-item {
-  min-height: 57px;
-  display: grid;
-  grid-template-columns: 10px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
   border-bottom: 1px solid #d5dccf;
 }
 
-.admin-activity-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #a5d52a;
+.admin-dashboard-activity-item {
+  min-height: 43px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
 }
 
-.admin-activity-text {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.admin-activity-text strong {
+.admin-dashboard-activity-item strong {
   overflow: hidden;
-  color: #43513e;
-  font-size: 10px;
-  font-weight: 600;
+  color: #2f3d2f;
+  font-size: 11px;
+  font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.admin-activity-text span {
-  color: #849080;
-  font-size: 9px;
+.admin-dashboard-activity-item time {
+  color: #43513e;
+  font-size: 11px;
+  white-space: nowrap;
 }
 
-.admin-dashboard-activity-item time {
-  color: #778273;
-  font-size: 9px;
-  white-space: nowrap;
+/* Графік за тиждень */
+
+.admin-activity-chart {
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+.admin-activity-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.admin-chart-labels {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  color: #2f3d2f;
+  font-size: 10px;
 }
 
 /* Стани */
@@ -589,7 +545,8 @@
     padding: 0 12px;
   }
 
-  .admin-main-nav a {
+  .admin-main-nav a,
+  .admin-main-nav button {
     font-size: 11px;
   }
 
@@ -608,12 +565,8 @@
   }
 
   .admin-dashboard-stat {
-    min-height: 105px;
+    min-height: 100px;
     padding: 15px 12px;
-  }
-
-  .admin-dashboard-stat strong {
-    font-size: 20px;
   }
 
   .admin-dashboard-bottom {
@@ -624,7 +577,22 @@
     padding: 16px 12px;
   }
 
-  .admin-dashboard-vacancy {
-    grid-template-columns: minmax(0, 1fr) auto;
+  /* таблиця вакансій: назва + компанія зліва, статус + кнопка справа */
+  .admin-vacancy-head {
+    display: none;
   }
+
+  .admin-vacancy-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'title status'
+      'company button';
+    padding: 8px 0;
+    row-gap: 4px;
+  }
+
+  .admin-cell-title { grid-area: title; }
+  .admin-cell-company { grid-area: company; color: #778273; }
+  .admin-cell-status { grid-area: status; justify-self: end; }
+  .admin-vacancy-row .admin-review-button { grid-area: button; }
 }

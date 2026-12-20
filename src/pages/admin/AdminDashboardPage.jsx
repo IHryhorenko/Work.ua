@@ -1,6 +1,5 @@
-
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 import {
   getAdminStats,
@@ -12,12 +11,45 @@ import { getCurrentUser } from '../../services/authService';
 
 import './AdminDashboardPage.css';
 
+/*
+  Картки статистики за макетом: Усього вакансій / На модерації / Користувачі / Компанії.
+  Якщо бекенд повертає лічильник "на модерації" під іншим ключем — змініть getValue.
+*/
 const statItems = [
-  { key: 'vacancies', title: 'Усього вакансій' },
-  { key: 'users', title: 'Користувачі' },
-  { key: 'companies', title: 'Компанії' },
-  { key: 'resumes', title: 'Резюме' },
+  {
+    key: 'vacancies',
+    title: 'Усього вакансій',
+    getValue: (s) => s?.vacancies?.total,
+  },
+  {
+    key: 'moderation',
+    title: 'На модерації',
+    getValue: (s) =>
+      s?.moderation?.total ??
+      s?.pendingVacancies ??
+      s?.vacancies?.pending,
+  },
+  {
+    key: 'users',
+    title: 'Користувачі',
+    getValue: (s) => s?.users?.total,
+  },
+  {
+    key: 'companies',
+    title: 'Компанії',
+    getValue: (s) => s?.companies?.total,
+  },
 ];
+
+/* Підлаштуйте під enum статусів вашого бекенду */
+const statusLabels = {
+  0: 'Чернетка',
+  1: 'Очікує',
+  2: 'Опубліковано',
+  3: 'Відхилено',
+};
+
+const WEEK_LABELS = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'нд'];
 
 function formatDate(value) {
   if (!value) return 'Дата невідома';
@@ -52,10 +84,70 @@ function getStatusLabel(status) {
     return 'Невідомо';
   }
 
-  return `Статус ${status}`;
+  if (typeof status === 'string' && Number.isNaN(Number(status))) {
+    return status;
+  }
+
+  return statusLabels[status] ?? `Статус ${status}`;
+}
+
+/* Кількість подій за останні 7 днів по днях тижня (пн → нд) */
+function getWeekCounts(items) {
+  const counts = Array(7).fill(0);
+  const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+
+  items.forEach((item) => {
+    const time = new Date(item.createdAt).getTime();
+
+    if (!Number.isFinite(time) || time < weekAgo) return;
+
+    counts[(new Date(time).getDay() + 6) % 7] += 1;
+  });
+
+  return counts;
+}
+
+function ActivityChart({ items }) {
+  const counts = getWeekCounts(items);
+  const max = Math.max(...counts, 1);
+
+  const points = counts.map((count, index) => ({
+    x: 25 + index * 50,
+    y: 65 - (count / max) * 50,
+  }));
+
+  return (
+    <div className="admin-activity-chart">
+      <svg
+        viewBox="0 0 350 80"
+        role="img"
+        aria-label="Активність за тиждень"
+      >
+        <polyline
+          points={points.map((p) => `${p.x},${p.y}`).join(' ')}
+          fill="none"
+          stroke="#a5d52a"
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+        />
+
+        {points.map((p, index) => (
+          <circle key={index} cx={p.x} cy={p.y} r="2.5" fill="#a5d52a" />
+        ))}
+      </svg>
+
+      <div className="admin-chart-labels">
+        {WEEK_LABELS.map((label) => (
+          <span key={label}>{label}</span>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 export default function AdminDashboardPage() {
+  const navigate = useNavigate();
+
   const [stats, setStats] = useState(null);
   const [activity, setActivity] = useState([]);
   const [vacancies, setVacancies] = useState([]);
@@ -79,7 +171,8 @@ export default function AdminDashboardPage() {
           userData,
         ] = await Promise.all([
           getAdminStats(),
-          getAdminActivity(5),
+          // більше записів, щоб побудувати графік за тиждень
+          getAdminActivity(30),
           getAdminVacancies({ page: 1, pageSize: 5 }),
           getCurrentUser(),
         ]);
@@ -118,6 +211,12 @@ export default function AdminDashboardPage() {
       cancelled = true;
     };
   }, []);
+
+  /* Замініть на вашу реальну логіку виходу (очищення токена тощо) */
+  function handleLogout() {
+    localStorage.removeItem('token');
+    navigate('/login');
+  }
 
   if (loading) {
     return (
@@ -162,6 +261,33 @@ export default function AdminDashboardPage() {
           <Link to="/jobs">Знайти роботу</Link>
           <Link to="/about">Про нас</Link>
           <Link to="/contact">Зв'язатися з нами</Link>
+
+          <button type="button" className="admin-nav-language">
+            Українська <span>⌄</span>
+          </button>
+
+          <button
+            type="button"
+            className="admin-nav-search"
+            aria-label="Пошук"
+          >
+            <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true">
+              <circle
+                cx="8.5"
+                cy="8.5"
+                r="5.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+              />
+              <path
+                d="M13 13l4.5 4.5"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
+            </svg>
+          </button>
         </nav>
 
         <div className="admin-topbar-actions">
@@ -178,9 +304,7 @@ export default function AdminDashboardPage() {
         <aside className="admin-sidebar">
 
           <div className="admin-sidebar-profile">
-            <div className="admin-avatar">
-              <span>А</span>
-            </div>
+            <div className="admin-avatar" />
 
             <h2>Адміністратор</h2>
 
@@ -193,44 +317,36 @@ export default function AdminDashboardPage() {
           <nav className="admin-sidebar-nav">
 
             <Link to="/admin" className="active">
-              <span>⌂</span>
               Панель
             </Link>
 
             <Link to="/admin/vacancies">
-              <span>▤</span>
               Вакансії на модерацію
             </Link>
 
             <button type="button" disabled>
-              <span>♙</span>
               Користувачі
             </button>
 
             <button type="button" disabled>
-              <span>▣</span>
               Компанії
             </button>
 
             <button type="button" disabled>
-              <span>▧</span>
               Резюме
             </button>
 
             <button type="button" disabled>
-              <span>▦</span>
               Категорії
             </button>
 
             <button type="button" disabled>
-              <span>▥</span>
               Статистика
             </button>
 
-            <Link to="/admin/vacancies">
-              <span>→</span>
-              Переглянути вакансії
-            </Link>
+            <button type="button" onClick={handleLogout}>
+              Вийти
+            </button>
 
           </nav>
         </aside>
@@ -239,13 +355,7 @@ export default function AdminDashboardPage() {
         <section className="admin-dashboard-main">
 
           <div className="admin-dashboard-heading">
-            <div>
-              <p className="admin-dashboard-eyebrow">
-                АДМІНІСТРУВАННЯ
-              </p>
-
-              <h1>Адміністративна панель</h1>
-            </div>
+            <h1>Адміністративна панель</h1>
 
             <button
               type="button"
@@ -260,70 +370,54 @@ export default function AdminDashboardPage() {
           {/* Статистика */}
           <section className="admin-dashboard-stats">
 
-            {statItems.map((item) => {
-              const counter = stats?.[item.key];
-
-              return (
-                <article
-                  className="admin-dashboard-stat"
-                  key={item.key}
-                >
-                  <p>{item.title}</p>
-
-                  <strong>
-                    {counter?.total ?? 0}
-                  </strong>
-
-                  <span>
-                    {counter?.growthPercent > 0 ? '+' : ''}
-                    {counter?.growthPercent ?? 0}% зростання
-                  </span>
-                </article>
-              );
-            })}
+            {statItems.map((item) => (
+              <article
+                className="admin-dashboard-stat"
+                key={item.key}
+              >
+                <p>{item.title}</p>
+                <strong>{item.getValue(stats) ?? 0}</strong>
+              </article>
+            ))}
 
           </section>
 
           {/* Нижні блоки */}
           <div className="admin-dashboard-bottom">
 
-            {/* Вакансії */}
+            {/* Вакансії на модерацію */}
             <section className="admin-dashboard-panel">
 
-              <div className="admin-dashboard-panel-heading">
-                <div>
-                  <h2>Вакансії</h2>
-                  <p>Останні вакансії в системі</p>
-                </div>
-
-                <Link to="/admin/vacancies">
-                  Усі →
-                </Link>
-              </div>
+              <h2 className="admin-panel-title">Вакансії на модерацію</h2>
 
               {vacancies.length === 0 ? (
                 <div className="admin-dashboard-empty">
                   Вакансій поки немає.
                 </div>
               ) : (
-                <div className="admin-dashboard-vacancies">
+                <div className="admin-vacancy-table">
+
+                  <div className="admin-vacancy-row admin-vacancy-head">
+                    <span>Вакансія</span>
+                    <span>Компанія</span>
+                    <span>Статус</span>
+                    <span />
+                  </div>
 
                   {vacancies.slice(0, 3).map((vacancy) => (
                     <article
-                      className="admin-dashboard-vacancy"
+                      className="admin-vacancy-row"
                       key={vacancy.id}
                     >
-                      <div className="admin-vacancy-info">
-                        <strong>
-                          {vacancy.title || 'Без назви'}
-                        </strong>
+                      <span className="admin-cell-title">
+                        {vacancy.title || 'Без назви'}
+                      </span>
 
-                        <span>
-                          {vacancy.companyName || 'Компанія не вказана'}
-                        </span>
-                      </div>
+                      <span className="admin-cell-company">
+                        {vacancy.companyName || 'Компанія не вказана'}
+                      </span>
 
-                      <span className="admin-vacancy-status">
+                      <span className="admin-cell-status">
                         {getStatusLabel(vacancy.status)}
                       </span>
 
@@ -343,7 +437,7 @@ export default function AdminDashboardPage() {
                 to="/admin/vacancies"
                 className="admin-panel-footer-link"
               >
-                Переглянути всі вакансії <span>⟶</span>
+                Переглянути всі <span>⟶</span>
               </Link>
 
             </section>
@@ -351,12 +445,7 @@ export default function AdminDashboardPage() {
             {/* Остання активність */}
             <section className="admin-dashboard-panel">
 
-              <div className="admin-dashboard-panel-heading">
-                <div>
-                  <h2>Остання активність</h2>
-                  <p>Останні дії в системі</p>
-                </div>
-              </div>
+              <h2 className="admin-panel-title">Остання активність</h2>
 
               {activity.length === 0 ? (
                 <div className="admin-dashboard-empty">
@@ -365,22 +454,14 @@ export default function AdminDashboardPage() {
               ) : (
                 <div className="admin-dashboard-activity">
 
-                  {activity.map((item) => (
+                  {activity.slice(0, 3).map((item) => (
                     <article
                       className="admin-dashboard-activity-item"
                       key={item.id}
                     >
-                      <span className="admin-activity-dot" />
-
-                      <div className="admin-activity-text">
-                        <strong>
-                          {item.subject || 'Дія в системі'}
-                        </strong>
-
-                        <span>
-                          Тип дії: {item.action}
-                        </span>
-                      </div>
+                      <strong title={`Тип дії: ${item.action}`}>
+                        {item.subject || 'Дія в системі'}
+                      </strong>
 
                       <time title={formatDate(item.createdAt)}>
                         {getTimeAgo(item.createdAt)}
@@ -390,6 +471,8 @@ export default function AdminDashboardPage() {
 
                 </div>
               )}
+
+              <ActivityChart items={activity} />
 
             </section>
 
