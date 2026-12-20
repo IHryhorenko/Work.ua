@@ -15,41 +15,36 @@ export default function LoginPage() {
   const { notify } = useNotification();
 
   const handleLogin = async (event) => {
-    event.preventDefault();
+  event.preventDefault();
 
-    setLoading(true);
+  setLoading(true);
 
-    try {
-      await login(email, password);
+  try {
+    await login(email, password);
 
-      const userData = await getCurrentUser();
+    const user = await getCurrentUser();
+    const role = Number(user?.role);
 
-      const user =
-        userData?.user ||
-        userData?.data?.user ||
-        userData?.data ||
-        userData;
-
-      const role = Number(user?.role);
-
-      if (role === 2) {
-        notify('Вхід успішний!', 'success');
-        navigate('/admin', { replace: true });
-      } else if (role === 1) {
-        notify('Вхід успішний!', 'success');
-        navigate('/employer', { replace: true });
-      } else if (role === 0) {
-        notify('Вхід успішний!', 'success');
-        navigate('/dashboard', { replace: true });
-      } else {
-        notify('Не вдалося визначити роль користувача', 'error');
-      }
-    } catch (error) {
-      notify(error.message || 'Не вдалося увійти в акаунт', 'error');
-    } finally {
-      setLoading(false);
+    if (role === 2) {
+      notify('Вхід успішний!', 'success');
+      navigate('/admin', { replace: true });
+    } else if (role === 1) {
+      notify('Вхід успішний!', 'success');
+      navigate('/employer', { replace: true });
+    } else if (role === 0) {
+      notify('Вхід успішний!', 'success');
+      navigate('/dashboard', { replace: true });
+    } else {
+      console.error('Невідома роль користувача:', user);
+      notify('Не вдалося визначити роль користувача', 'error');
     }
-  };
+  } catch (error) {
+    console.error('Помилка входу:', error);
+    notify(error.message || 'Не вдалося увійти в акаунт', 'error');
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <AuthLayout className="auth-login">
