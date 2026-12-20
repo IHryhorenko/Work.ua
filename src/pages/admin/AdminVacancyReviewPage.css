@@ -1,0 +1,658 @@
+.avr-page {
+  min-height: 100vh;
+  background: #f7faf3;
+  color: #172b1c;
+  font-family: inherit;
+}
+
+/* Верхня навігація */
+
+.avr-topbar {
+  min-height: 82px;
+  padding: 14px 4%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+}
+
+.avr-logo {
+  color: #a4ca35;
+  font-size: 22px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.avr-top-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 38px;
+  padding: 18px 35px;
+  background: #fff;
+  border-radius: 22px;
+  flex: 1;
+  max-width: 760px;
+}
+
+.avr-top-navigation a {
+  color: #424a43;
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+
+.avr-top-navigation a:hover {
+  color: #91b82b;
+}
+
+.avr-top-actions {
+  color: #424a43;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* Основний макет */
+
+.avr-layout {
+  display: grid;
+  grid-template-columns: 365px minmax(0, 1fr);
+  gap: 24px;
+  padding: 24px 4% 50px;
+  align-items: start;
+}
+
+/* Ліва панель */
+
+.avr-sidebar {
+  background: #fff;
+  border: 1px solid #b9c0b5;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.avr-profile {
+  min-height: 265px;
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid #d5d9d2;
+  text-align: center;
+}
+
+.avr-avatar {
+  width: 145px;
+  height: 145px;
+  margin-bottom: 16px;
+  border-radius: 50%;
+  background: #dedede;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #777;
+  font-size: 42px;
+  font-weight: 600;
+}
+
+.avr-profile h2 {
+  margin: 0 0 7px;
+  font-size: 18px;
+  font-weight: 750;
+}
+
+.avr-profile p {
+  margin: 0;
+  color: #687168;
+  font-size: 13px;
+}
+
+.avr-sidebar-navigation {
+  display: flex;
+  flex-direction: column;
+}
+
+.avr-sidebar-navigation a {
+  min-height: 53px;
+  padding: 16px 35px;
+  display: flex;
+  align-items: center;
+  color: #535b53;
+  font-size: 14px;
+  text-decoration: none;
+  border-bottom: 1px solid #d5d9d2;
+  transition: background 0.2s;
+}
+
+.avr-sidebar-navigation a:last-child {
+  border-bottom: none;
+}
+
+.avr-sidebar-navigation a:hover {
+  background: #f2f7e6;
+}
+
+.avr-sidebar-navigation a.active {
+  background: #e4f0bd;
+  color: #344d20;
+  font-weight: 600;
+}
+
+/* Основний контент */
+
+.avr-content {
+  min-width: 0;
+}
+
+.avr-heading {
+  margin: 0 0 48px;
+}
+
+.avr-heading h1 {
+  margin: 0 0 5px;
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.avr-heading p {
+  margin: 0;
+  color: #737b71;
+  font-size: 13px;
+}
+
+.avr-back-link {
+  min-height: 39px;
+  width: fit-content;
+  margin-bottom: 26px;
+  padding: 9px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid #b8beb4;
+  border-radius: 22px;
+  color: #50594f;
+  font-size: 13px;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.avr-back-link:hover {
+  background: #eaf1dd;
+}
+
+.avr-back-link span {
+  font-size: 19px;
+}
+
+/* Деталі вакансії та компанії */
+
+.avr-details-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.9fr);
+  gap: 36px;
+  align-items: start;
+}
+
+.avr-vacancy-details {
+  min-width: 0;
+}
+
+.avr-vacancy-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #b9c0b5;
+}
+
+.avr-vacancy-heading h2 {
+  margin: 0 0 8px;
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.avr-company-name {
+  margin: 0;
+  color: #697269;
+  font-size: 14px;
+}
+
+.avr-status {
+  flex-shrink: 0;
+  padding: 9px 22px;
+  border-radius: 20px;
+  background: #e9dc91;
+  color: #4f4b28;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* Основні характеристики */
+
+.avr-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-bottom: 1px solid #b9c0b5;
+}
+
+.avr-fact {
+  min-height: 58px;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border-bottom: 1px solid #e0e4dc;
+}
+
+.avr-fact span {
+  color: #81897e;
+  font-size: 11px;
+}
+
+.avr-fact strong {
+  color: #3c473b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Опис */
+
+.avr-description-section {
+  margin-top: 24px;
+}
+
+.avr-description-section h3 {
+  margin: 0 0 12px;
+  font-size: 17px;
+  font-weight: 750;
+}
+
+.avr-description {
+  color: #4e584d;
+  font-size: 13px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.avr-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.avr-skills span {
+  padding: 7px 12px;
+  border: 1px solid #cbd4bf;
+  border-radius: 18px;
+  background: #f0f5e8;
+  color: #485740;
+  font-size: 12px;
+}
+
+.avr-published-date {
+  margin-top: 25px;
+  color: #7a8377;
+  font-size: 12px;
+}
+
+/* Інформація про компанію */
+
+.avr-company-panel {
+  min-width: 0;
+}
+
+.avr-company-panel > h2 {
+  margin: 0 0 20px;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.avr-company-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.avr-company-icon {
+  width: 65px;
+  height: 65px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 13px;
+  background: #e4f0bd;
+  color: #52742b;
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.avr-company-card h3 {
+  margin: 0 0 7px;
+  font-size: 17px;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.avr-company-card span {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 15px;
+  background: #eaf2d8;
+  color: #566a3e;
+  font-size: 10px;
+}
+
+.avr-company-description {
+  margin-bottom: 20px;
+  color: #596357;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.avr-company-info {
+  border-top: 1px solid #b9c0b5;
+}
+
+.avr-company-info > div {
+  min-height: 50px;
+  padding: 12px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border-bottom: 1px solid #cbd0c8;
+}
+
+.avr-company-info span {
+  color: #788075;
+  font-size: 11px;
+}
+
+.avr-company-info strong,
+.avr-company-info a {
+  color: #424e3e;
+  font-size: 12px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.avr-company-info a {
+  text-decoration: underline;
+}
+
+/* Контакти */
+
+.avr-contact-info {
+  margin-top: 20px;
+}
+
+.avr-contact-info h3 {
+  margin: 0 0 13px;
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.avr-contact-info p {
+  margin: 0;
+  padding: 10px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border-bottom: 1px solid #d2d7ce;
+}
+
+.avr-contact-info p span {
+  color: #7a8377;
+  font-size: 11px;
+}
+
+.avr-contact-info p strong {
+  color: #424e3e;
+  font-size: 12px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* Модерація */
+
+.avr-moderation {
+  margin-top: 22px;
+}
+
+.avr-moderation label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.avr-moderation textarea {
+  width: 100%;
+  min-height: 115px;
+  padding: 12px;
+  resize: vertical;
+  border: 1px solid #bfc6b9;
+  border-radius: 16px;
+  outline: none;
+  background: #fff;
+  color: #394438;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.5;
+  box-sizing: border-box;
+}
+
+.avr-moderation textarea:focus {
+  border-color: #9cbe43;
+  box-shadow: 0 0 0 2px rgba(156, 190, 67, 0.15);
+}
+
+.avr-moderation textarea:disabled {
+  opacity: 0.6;
+}
+
+.avr-moderation textarea::placeholder {
+  color: #92998e;
+}
+
+.avr-previous-comment {
+  margin: 9px 0;
+  color: #737b71;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.avr-action-error {
+  margin: 10px 0;
+  color: #c33c3c;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.avr-request-button {
+  width: 100%;
+  min-height: 35px;
+  margin-top: 8px;
+  border: 1px solid #bfc6b9;
+  border-radius: 20px;
+  background: transparent;
+  color: #596357;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.avr-request-button:hover:not(:disabled) {
+  background: #edf2e4;
+}
+
+.avr-decision-buttons {
+  margin-top: 9px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.avr-reject-button,
+.avr-approve-button {
+  min-height: 38px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 22px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.avr-reject-button {
+  background: #e9a1a1;
+  color: #702d2d;
+}
+
+.avr-approve-button {
+  background: #c5e17e;
+  color: #354c20;
+}
+
+.avr-reject-button:hover:not(:disabled),
+.avr-approve-button:hover:not(:disabled) {
+  opacity: 0.8;
+}
+
+.avr-request-button:disabled,
+.avr-reject-button:disabled,
+.avr-approve-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Повідомлення */
+
+.avr-message {
+  max-width: 650px;
+  margin: 80px auto;
+  padding: 30px;
+  text-align: center;
+  color: #4c5948;
+  font-size: 14px;
+}
+
+.avr-message-error {
+  color: #a83b3b;
+}
+
+.avr-message .avr-back-link {
+  margin: 20px auto 0;
+}
+
+/* Адаптивність */
+
+@media (max-width: 1100px) {
+  .avr-layout {
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .avr-details-layout {
+    grid-template-columns: 1fr;
+    gap: 35px;
+  }
+
+  .avr-top-navigation {
+    gap: 20px;
+    padding: 16px 20px;
+  }
+}
+
+@media (max-width: 760px) {
+  .avr-topbar {
+    min-height: auto;
+    padding: 15px 5%;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+
+  .avr-top-navigation {
+    order: 3;
+    width: 100%;
+    max-width: none;
+    overflow-x: auto;
+    justify-content: flex-start;
+    gap: 24px;
+  }
+
+  .avr-layout {
+    display: flex;
+    flex-direction: column;
+    padding: 15px 5% 35px;
+  }
+
+  .avr-sidebar {
+    width: 100%;
+  }
+
+  .avr-profile {
+    min-height: 160px;
+    padding: 18px;
+  }
+
+  .avr-avatar {
+    width: 75px;
+    height: 75px;
+    font-size: 25px;
+  }
+
+  .avr-sidebar-navigation a {
+    min-height: 45px;
+    padding: 12px 20px;
+  }
+
+  .avr-content {
+    width: 100%;
+  }
+
+  .avr-heading {
+    margin-bottom: 30px;
+  }
+
+  .avr-heading h1 {
+    font-size: 20px;
+  }
+
+  .avr-vacancy-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .avr-details-layout {
+    gap: 30px;
+  }
+}
+
+@media (max-width: 420px) {
+  .avr-facts {
+    grid-template-columns: 1fr;
+  }
+
+  .avr-decision-buttons {
+    grid-template-columns: 1fr;
+  }
+
+  .avr-top-navigation {
+    gap: 18px;
+  }
+
+  .avr-top-navigation a {
+    font-size: 12px;
+  }
+}
