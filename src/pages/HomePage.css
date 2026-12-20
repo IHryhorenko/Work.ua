@@ -320,16 +320,16 @@
 
 .home-profile-art {
   position: relative;
-  min-height: 340px;
+  min-height: 380px;
 }
 
 .home-profile-card {
   position: absolute;
-  left: 12%;
-  right: 8%;
-  bottom: 48px;
-  height: 130px;
-  padding-top: 62px;
+  left: 22%;
+  right: 4%;
+  bottom: 52px;
+  height: 160px;
+  padding-top: 58px;
   border-top: 28px solid #1c2a4f;
   border-radius: 14px;
   background: #fff;
@@ -338,7 +338,32 @@
 }
 
 .home-profile-card strong {
+  display: block;
   font-size: 13px;
+}
+
+.home-profile-card small {
+  display: block;
+  margin-top: 4px;
+  color: #6b7769;
+  font-size: 10px;
+}
+
+.home-profile-skills {
+  margin-top: 12px;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.home-profile-skills i {
+  padding: 3px 9px;
+  border-radius: 10px;
+  background: #e5f1c2;
+  color: #3b5420;
+  font-size: 9px;
+  font-style: normal;
 }
 
 .home-profile-avatar {
@@ -392,13 +417,14 @@
 }
 
 .home-chip-card-top {
-  top: 28px;
+  top: 54px;
+  left: 0;
   transform: rotate(-5deg);
 }
 
 .home-chip-card-bottom {
-  top: 108px;
-  left: 4%;
+  top: 134px;
+  left: 3%;
   transform: rotate(4deg);
 }
 
@@ -421,8 +447,8 @@
 
 .home-bubble {
   position: absolute;
-  top: 4px;
-  right: 8%;
+  top: 6px;
+  right: 10%;
   max-width: 140px;
   padding: 8px 12px;
   border-radius: 10px;
@@ -434,10 +460,10 @@
 
 .home-mascot-profile {
   position: absolute;
-  top: 30px;
+  top: 44px;
   right: 14%;
-  width: 70px;
-  height: 58px;
+  width: 84px;
+  height: 68px;
 }
 
 .home-profile-note {
@@ -472,7 +498,7 @@
 }
 
 .home-logo {
-  flex: 0 0 150px;
+  flex: 1 0 150px;
   height: 130px;
   display: grid;
   place-items: center;
@@ -515,22 +541,35 @@
 
 .home-stats-art {
   position: relative;
-  height: 440px;
+  height: 490px;
   margin-top: 30px;
 }
 
 .home-photo {
   position: absolute;
-  top: 70px;
-  left: 22%;
-  width: 52%;
-  height: 290px;
+  top: 60px;
+  left: 17%;
+  width: 60%;
+  height: 320px;
   overflow: hidden;
-  border-radius: 10px;
+  border-radius: 12px;
+  background: #e8efdc;
+}
+
+/* заглушка, поки немає справжнього фото (TEAM_PHOTO) */
+.home-photo-empty {
+  display: grid;
+  place-items: center;
   background:
-    radial-gradient(circle at 30% 40%, #f4d9a8, transparent 45%),
-    radial-gradient(circle at 70% 55%, #c9a27a, transparent 50%),
-    #8e7358;
+    radial-gradient(circle at 25% 30%, rgba(255, 255, 255, .75), transparent 45%),
+    linear-gradient(135deg, #dcecb8 0%, #cfe3f7 100%);
+}
+
+.home-photo-mark {
+  width: 120px;
+  height: 98px;
+  opacity: .55;
+  object-fit: contain;
 }
 
 .home-photo img {
@@ -541,9 +580,9 @@
 
 .home-story {
   position: absolute;
-  top: 130px;
+  top: 140px;
   left: 0;
-  z-index: 2;
+  z-index: 3;
   width: 220px;
   padding: 14px 16px 18px;
   border-radius: 10px;
@@ -581,6 +620,7 @@
 
 .home-fact {
   position: absolute;
+  z-index: 3;
   padding: 16px 18px;
   border-radius: 12px;
   box-shadow: 0 12px 26px rgba(23, 59, 34, .16);
@@ -598,16 +638,16 @@
 }
 
 .home-fact-blue {
-  top: 0;
-  right: 2%;
+  top: 10px;
+  right: 1%;
   width: 210px;
   background: #cfe3f7;
   transform: rotate(7deg);
 }
 
 .home-fact-violet {
-  top: 250px;
-  left: 18%;
+  top: 315px;
+  left: 27%;
   width: 190px;
   background: #8e9fd8;
   transform: rotate(-6deg);
@@ -619,8 +659,8 @@
 }
 
 .home-fact-green {
-  top: 270px;
-  right: 10%;
+  top: 330px;
+  right: 7%;
   width: 230px;
   background: #cfeab0;
   transform: rotate(-5deg);

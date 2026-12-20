@@ -4,10 +4,7 @@ import SiteHeader from '../components/SiteHeader';
 
 import './HomePage.css';
 
-/*
-  Плейсхолдери: замініть на реальні логотипи, поклавши файли в /public
-  і вказавши шлях у полі logo, наприклад: logo: '/companies/softserve.svg'
-*/
+
 const companies = [
   { name: 'Нова Пошта', variant: 'red' },
   { name: 'SoftServe', variant: 'plain' },
@@ -17,7 +14,6 @@ const companies = [
   { name: 'Сільпо', variant: 'orange' },
 ];
 
-/* Фото команди для блоку зі статистикою: '/home/team.jpg' тощо */
 const TEAM_PHOTO = null;
 
 export default function HomePage() {
@@ -71,7 +67,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Пошук, що працює для тебе */}
+        {/* Пошук */}
         <section className="home-section home-match">
           <h2>
             Нарешті пошук роботи, який
@@ -148,6 +144,13 @@ export default function HomePage() {
             <div className="home-profile-card">
               <span className="home-profile-avatar">ОБ</span>
               <strong>Олександр Беннет</strong>
+              <small>Маркетолог · 3 роки досвіду</small>
+
+              <div className="home-profile-skills">
+                <i>SEO</i>
+                <i>Analytics</i>
+                <i>Content</i>
+              </div>
             </div>
 
             <div className="home-bubble">Тебе помітять роботодавці</div>
@@ -215,8 +218,18 @@ export default function HomePage() {
           </p>
 
           <div className="home-stats-art">
-            <div className="home-photo">
-              {TEAM_PHOTO && <img src={TEAM_PHOTO} alt="Команда JellyJob" />}
+            <div
+              className={`home-photo${TEAM_PHOTO ? '' : ' home-photo-empty'}`}
+            >
+              {TEAM_PHOTO ? (
+                <img src={TEAM_PHOTO} alt="Команда JellyJob" />
+              ) : (
+                <img
+                  src="/jellyjob-mark.svg"
+                  alt=""
+                  className="home-photo-mark"
+                />
+              )}
             </div>
 
             <article className="home-story">
