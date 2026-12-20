@@ -16,6 +16,42 @@ const companies = [
 
 const TEAM_PHOTO = null;
 
+function SocialIcon({ name }) {
+  const common = { width: 16, height: 16, viewBox: '0 0 16 16', 'aria-hidden': true };
+
+  return (
+    <svg {...common}>
+      <rect width="16" height="16" rx="3" fill="#a5d52a" />
+      {name === 'facebook' && (
+        <path
+          fill="#fff"
+          d="M8.9 13V8.7h1.4l.2-1.7H8.9v-1c0-.5.1-.8.8-.8h.9V3.7c-.2 0-.7-.1-1.3-.1-1.3 0-2.2.8-2.2 2.2V7H5.7v1.7h1.4V13z"
+        />
+      )}
+      {name === 'instagram' && (
+        <g fill="none" stroke="#fff" strokeWidth="1.2">
+          <rect x="3.6" y="3.6" width="8.8" height="8.8" rx="2.4" />
+          <circle cx="8" cy="8" r="2.1" />
+          <circle cx="10.7" cy="5.3" r=".4" fill="#fff" />
+        </g>
+      )}
+      {name === 'linkedin' && (
+        <g fill="#fff">
+          <rect x="3.6" y="6.4" width="1.8" height="5.6" />
+          <circle cx="4.5" cy="4.5" r="1.1" />
+          <path d="M6.8 6.4h1.7v.8c.4-.6 1-.9 1.8-.9 1.6 0 2.1 1 2.1 2.6V12h-1.8V9.3c0-.7-.1-1.3-.9-1.3s-1 .6-1 1.3V12H6.8z" />
+        </g>
+      )}
+      {name === 'tiktok' && (
+        <g fill="none" stroke="#fff" strokeWidth="1.3" strokeLinecap="round">
+          <path d="M8.9 3.6v5.7a1.9 1.9 0 1 1-1.9-1.9" />
+          <path d="M8.9 3.6c.2 1.3 1 2 2.4 2.2" />
+        </g>
+      )}
+    </svg>
+  );
+}
+
 export default function HomePage() {
   const navigate = useNavigate();
 
