@@ -23,6 +23,13 @@ export default function SiteHeader() {
     }
   }
 
+  function scrollToBottom() {
+  window.scrollTo({
+    top: document.documentElement.scrollHeight,
+    behavior: 'smooth',
+  });
+}
+
   async function handleFavoritesClick() {
     try {
       const user = await getCurrentUser();
@@ -64,9 +71,9 @@ export default function SiteHeader() {
           Про нас
         </button>
 
-        <button type="button" onClick={() => navigate('/contact')}>
+        <button type="button" onClick={scrollToBottom}>
           Зв’язатися з нами
-        </button>
+          </button>
 
         <div className="language-picker">
           <button
