@@ -52,7 +52,7 @@ export default function SiteHeader() {
       </button>
 
       <nav className="main-nav" aria-label="Головна навігація">
-        <button type="button" onClick={() => navigate('/')}>
+        <button type="button" onClick={() => navigate('/home')}>
           Головна
         </button>
 
