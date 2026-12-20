@@ -358,7 +358,7 @@
 /* Футер */
 
 .about-footer {
-  padding: 26px clamp(20px, 3vw, 40px) 14px;
+  padding: 26px clamp(20px, 3vw, 40px) 16px;
   border-radius: 22px;
   background: #fff;
 }
@@ -366,8 +366,8 @@
 .about-footer-top {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 28px;
+  align-items: flex-start;
+  gap: 28px clamp(40px, 7vw, 100px);
 }
 
 .about-footer-brand {
@@ -387,70 +387,81 @@
 }
 
 .about-footer-columns {
-  flex: 1;
-  max-width: 560px;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px clamp(40px, 7vw, 100px);
 }
 
 .about-footer-columns > div {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 6px;
 }
 
 .about-footer-columns h4 {
   margin: 0 0 4px;
   color: #173b22;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 
-.about-footer-columns a {
+.about-footer-columns a,
+.about-footer-columns button,
+.about-footer-legal button {
+  padding: 0;
+  border: 0;
+  background: none;
   color: #3f4b3d;
+  font: inherit;
   font-size: 10px;
+  text-align: left;
   text-decoration: none;
+  cursor: pointer;
 }
 
 .about-footer-columns a:hover,
-.about-footer-legal a:hover {
+.about-footer-columns button:hover,
+.about-footer-legal button:hover {
   color: #7aa61a;
 }
 
 .about-footer-socials {
+  width: 100%;
+  margin-top: 4px;
+  padding-top: 8px;
   display: flex;
-  gap: 6px;
+  gap: 8px;
+  border-top: 1px solid #c6dc7e;
 }
 
-.about-footer-socials i {
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
-  background: #a5d52a;
+.about-footer-socials button {
+  display: grid;
+  line-height: 0;
 }
 
 .about-footer-bottom {
-  margin-top: 24px;
-  padding-top: 12px;
+  margin-top: 28px;
+  padding-top: 14px;
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
   border-top: 1px solid #c6dc7e;
-  color: #55624f;
-  font-size: 9px;
+  color: #3f4b3d;
+  font-size: 10px;
 }
 
 .about-footer-legal {
   display: flex;
   flex-wrap: wrap;
-  gap: 28px;
+  gap: 14px 40px;
 }
 
-.about-footer-legal a {
-  color: #55624f;
-  text-decoration: none;
+.about-footer-legal button {
+  color: #173b22;
 }
 
 /* Адаптивність */
@@ -489,18 +500,13 @@
   }
 }
 
-@media (max-width: 800px) {
+@media (max-width: 600px) {
+  .about-footer-top,
   .about-footer-columns {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-@media (max-width: 480px) {
-  .about-footer-columns {
-    grid-template-columns: 1fr;
+    flex-direction: column;
   }
 
   .about-footer-legal {
-    gap: 14px;
+    gap: 10px 24px;
   }
 }

@@ -4,7 +4,6 @@ import SiteHeader from '../components/SiteHeader';
 
 import './AboutPage.css';
 
-// Заглушки
 const MISSION_PHOTO_TOP = null;
 const MISSION_PHOTO_BOTTOM = null;
 const STORY_PHOTO = null;
@@ -17,6 +16,42 @@ const stats = [
   { value: '100+', label: 'Нових вакансій щомісяця' },
   { value: '24/7', label: 'Можливість шукати роботу' },
 ];
+
+function SocialIcon({ name }) {
+  const common = { width: 16, height: 16, viewBox: '0 0 16 16', 'aria-hidden': true };
+
+  return (
+    <svg {...common}>
+      <rect width="16" height="16" rx="3" fill="#a5d52a" />
+      {name === 'facebook' && (
+        <path
+          fill="#fff"
+          d="M8.9 13V8.7h1.4l.2-1.7H8.9v-1c0-.5.1-.8.8-.8h.9V3.7c-.2 0-.7-.1-1.3-.1-1.3 0-2.2.8-2.2 2.2V7H5.7v1.7h1.4V13z"
+        />
+      )}
+      {name === 'instagram' && (
+        <g fill="none" stroke="#fff" strokeWidth="1.2">
+          <rect x="3.6" y="3.6" width="8.8" height="8.8" rx="2.4" />
+          <circle cx="8" cy="8" r="2.1" />
+          <circle cx="10.7" cy="5.3" r=".4" fill="#fff" />
+        </g>
+      )}
+      {name === 'linkedin' && (
+        <g fill="#fff">
+          <rect x="3.6" y="6.4" width="1.8" height="5.6" />
+          <circle cx="4.5" cy="4.5" r="1.1" />
+          <path d="M6.8 6.4h1.7v.8c.4-.6 1-.9 1.8-.9 1.6 0 2.1 1 2.1 2.6V12h-1.8V9.3c0-.7-.1-1.3-.9-1.3s-1 .6-1 1.3V12H6.8z" />
+        </g>
+      )}
+      {name === 'tiktok' && (
+        <g fill="none" stroke="#fff" strokeWidth="1.3" strokeLinecap="round">
+          <path d="M8.9 3.6v5.7a1.9 1.9 0 1 1-1.9-1.9" />
+          <path d="M8.9 3.6c.2 1.3 1 2 2.4 2.2" />
+        </g>
+      )}
+    </svg>
+  );
+}
 
 function Photo({ src, className, alt = '' }) {
   return (
@@ -212,37 +247,52 @@ export default function AboutPage() {
             <nav className="about-footer-columns" aria-label="Футер">
               <div>
                 <h4>Кандидатам</h4>
-                <Link to="/jobs">Знайти роботу</Link>
-                <Link to="/my-applications">Мої відгуки</Link>
-                <Link to="/dashboard-candidate">Мій профіль</Link>
+                <button type="button">Пошук вакансій</button>
+                <button type="button">Компанії</button>
+                <button type="button">Кар’єрні поради</button>
               </div>
 
               <div>
-                <h4>Роботодавцям</h4>
-                <Link to="/create-vacancy">Створити вакансію</Link>
-                <Link to="/employer">Кабінет роботодавця</Link>
-                <Link to="/employer/reviews">Відгуки на вакансії</Link>
+                <h4>Кандидатам</h4>
+                <button type="button">Допомога</button>
+                <button type="button">Поширені запитання</button>
+                <button type="button">Підтримка</button>
+                <button type="button">Зворотний зв’язок</button>
               </div>
 
               <div>
                 <h4>Про нас</h4>
-                <a href="#our-story">Наша історія</a>
-                <span className="about-footer-socials" aria-label="Соцмережі">
-                  {/* Посилання на соцмережі додати, коли їх узгодять */}
-                  <i /><i /><i /><i />
-                </span>
+                <button type="button">Наша історія</button>
+                <Link to="/contact">Контакти</Link>
+                <button type="button">Блог</button>
+
+                <div className="about-footer-socials">
+                  {/* Додати посилання на соцмережі, коли їх узгодять */}
+                  <button type="button" aria-label="Facebook">
+                    <SocialIcon name="facebook" />
+                  </button>
+                  <button type="button" aria-label="Instagram">
+                    <SocialIcon name="instagram" />
+                  </button>
+                  <button type="button" aria-label="LinkedIn">
+                    <SocialIcon name="linkedin" />
+                  </button>
+                  <button type="button" aria-label="TikTok">
+                    <SocialIcon name="tiktok" />
+                  </button>
+                </div>
               </div>
             </nav>
           </div>
 
           <div className="about-footer-bottom">
             <div className="about-footer-legal">
-              <a href="/privacy">Політика конфіденційності</a>
-              <a href="/terms">Умови користування</a>
-              <a href="/cookies">Cookies</a>
+              <button type="button">Політика конфіденційності</button>
+              <button type="button">Умови використання</button>
+              <button type="button">Cookies</button>
             </div>
 
-            <span>© 2026 JellyJob. Всі права захищені.</span>
+            <span>© 2026 JellyJob. Усі права захищені.</span>
           </div>
         </footer>
       </div>
