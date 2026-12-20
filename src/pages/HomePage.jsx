@@ -295,37 +295,55 @@ export default function HomePage() {
               <span>JellyJob</span>
             </Link>
 
-            <nav className="home-footer-columns" aria-label="Футер">
+            <nav className="about-footer-columns" aria-label="Футер">
               <div>
                 <h4>Кандидатам</h4>
-                <Link to="/jobs">Знайти роботу</Link>
-                <Link to="/my-applications">Мої відгуки</Link>
-                <Link to="/dashboard-candidate">Мій профіль</Link>
+                <button type="button">Пошук вакансій</button>
+                <button type="button">Компанії</button>
+                <button type="button">Кар’єрні поради</button>
               </div>
 
               <div>
-                <h4>Роботодавцям</h4>
-                <Link to="/create-vacancy">Створити вакансію</Link>
-                <Link to="/employer">Кабінет роботодавця</Link>
-                <Link to="/employer/reviews">Відгуки на вакансії</Link>
+                <h4>Кандидатам</h4>
+                <button type="button">Допомога</button>
+                <button type="button">Поширені запитання</button>
+                <button type="button">Підтримка</button>
+                <button type="button">Зворотний зв’язок</button>
               </div>
 
               <div>
                 <h4>Про нас</h4>
-                <Link to="/about">Про нас</Link>
+                <button type="button">Наша історія</button>
                 <Link to="/contact">Контакти</Link>
+                <button type="button">Блог</button>
+
+                <div className="about-footer-socials">
+                  {/* Додати посилання на соцмережі, коли їх узгодять */}
+                  <button type="button" aria-label="Facebook">
+                    <SocialIcon name="facebook" />
+                  </button>
+                  <button type="button" aria-label="Instagram">
+                    <SocialIcon name="instagram" />
+                  </button>
+                  <button type="button" aria-label="LinkedIn">
+                    <SocialIcon name="linkedin" />
+                  </button>
+                  <button type="button" aria-label="TikTok">
+                    <SocialIcon name="tiktok" />
+                  </button>
+                </div>
               </div>
             </nav>
           </div>
 
-          <div className="home-footer-bottom">
-            <div className="home-footer-legal">
-              <a href="/privacy">Політика конфіденційності</a>
-              <a href="/terms">Умови користування</a>
-              <a href="/cookies">Cookies</a>
+          <div className="about-footer-bottom">
+            <div className="about-footer-legal">
+              <button type="button">Політика конфіденційності</button>
+              <button type="button">Умови використання</button>
+              <button type="button">Cookies</button>
             </div>
 
-            <span>© 2026 JellyJob. Всі права захищені.</span>
+            <span>© 2026 JellyJob. Усі права захищені.</span>
           </div>
         </footer>
 
