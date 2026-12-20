@@ -1,96 +1,322 @@
+import { Link, useNavigate } from 'react-router-dom';
 
-// import { useState } from 'react';
-// import { useNavigate } from 'react-router-dom';
-// import SiteHeader from '../components/SiteHeader';
+import SiteHeader from '../components/SiteHeader';
 
-// export default function HomePage() {
-//   const [query, setQuery] = useState('');
-//   const [city, setCity] = useState('');
-//   const navigate = useNavigate();
+import './HomePage.css';
 
-//   const handleSearch = (event) => {
-//     event.preventDefault();
+/*
+  Плейсхолдери: замініть на реальні логотипи, поклавши файли в /public
+  і вказавши шлях у полі logo, наприклад: logo: '/companies/softserve.svg'
+*/
+const companies = [
+  { name: 'Нова Пошта', variant: 'red' },
+  { name: 'SoftServe', variant: 'plain' },
+  { name: 'Rozetka', variant: 'green' },
+  { name: 'Ajax', variant: 'dark' },
+  { name: 'Uklon', variant: 'plain' },
+  { name: 'Сільпо', variant: 'orange' },
+];
 
-//     const params = new URLSearchParams();
+/* Фото команди для блоку зі статистикою: '/home/team.jpg' тощо */
+const TEAM_PHOTO = null;
 
-//     if (query.trim()) {
-//       params.set('query', query.trim());
-//     }
+export default function HomePage() {
+  const navigate = useNavigate();
 
-//     if (city.trim()) {
-//       params.set('city', city.trim());
-//     }
+  const goToJobs = () => navigate('/jobs');
 
-//     const searchParams = params.toString();
+  const scrollToCompanies = () => {
+    document
+      .getElementById('home-companies')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
-//     navigate(searchParams ? `/jobs?${searchParams}` : '/jobs');
-//   };
+  return (
+    <div className="home-page">
+      <SiteHeader />
 
-//   return (
-//     <div className="home-page">
-//       <SiteHeader />
+      <div className="home-wrap">
 
-//       <main className="home-hero">
-//         <p className="home-kicker">Знайди своє місце</p>
+        {/* Hero */}
+        <section className="home-hero">
+          <div className="home-hero-content">
+            <h1>
+              Знайди роботу,
+              <br />
+              яка тобі підходить
+            </h1>
 
-//         <h1>
-//           Робота, яка <span>надихає</span>
-//         </h1>
+            <p className="home-hero-sub">
+              Знайди свою наступну роботу мрії у сфері
+              <span className="home-chip">маркетинг</span>
+            </p>
 
-//         <p className="home-description">
-//           Відкривай нові можливості та знаходь роботу своєї мрії разом із JellyJob.
-//         </p>
+            <div className="home-hero-actions">
+              <button
+                type="button"
+                className="home-btn home-btn-dark"
+                onClick={goToJobs}
+              >
+                Знайти роботу
+              </button>
 
-//         <form className="home-search" onSubmit={handleSearch}>
-//           <input
-//             type="text"
-//             placeholder="Посада або ключові слова"
-//             value={query}
-//             onChange={(event) => setQuery(event.target.value)}
-//           />
+              <button
+                type="button"
+                className="home-btn home-btn-outline"
+                onClick={scrollToCompanies}
+              >
+                Переглянути компанії
+              </button>
+            </div>
+          </div>
+        </section>
 
-//           <input
-//             type="text"
-//             placeholder="Місто"
-//             value={city}
-//             onChange={(event) => setCity(event.target.value)}
-//           />
+        {/* Пошук, що працює для тебе */}
+        <section className="home-section home-match">
+          <h2>
+            Нарешті пошук роботи, який
+            <br />
+            працює для тебе
+          </h2>
 
-//           <button
-//             className="pill-button primary-pill"
-//             type="submit"
-//           >
-//             Знайти вакансії
-//           </button>
-//         </form>
+          <button
+            type="button"
+            className="home-btn home-btn-lime home-btn-small"
+            onClick={goToJobs}
+          >
+            Знайти роботу
+          </button>
 
-//         <div className="home-actions">
-//           <button
-//             type="button"
-//             className="pill-button role-pill"
-//             onClick={() => navigate('/login')}
-//           >
-//             Увійти
-//           </button>
+          <div className="home-match-art">
+            <div className="home-window" aria-hidden="true">
+              <img
+                src="/jellyjob-mark.svg"
+                alt=""
+                className="home-mascot home-mascot-top"
+              />
 
-//           <button
-//             type="button"
-//             className="pill-button role-pill"
-//             onClick={() => navigate('/choose-role')}
-//           >
-//             Створити акаунт
-//           </button>
-//         </div>
-//       </main>
+              <div className="home-window-bar home-window-bar-back" />
+              <div className="home-window-bar home-window-bar-mid" />
 
-//       <section className="home-about" id="about">
-//         <h2>Твоя наступна можливість починається тут</h2>
+              <div className="home-window-card">
+                <span className="home-badge">A</span>
+                <div className="home-window-lines">
+                  <i /><i /><i />
+                </div>
+              </div>
 
-//         <p>
-//           JellyJob допомагає кандидатам знаходити роботу,
-//           а роботодавцям – талановитих людей.
-//         </p>
-//       </section>
-//     </div>
-//   );
-// }
+              <div className="home-window-actions">
+                <span className="home-round home-round-like">♥</span>
+                <span className="home-round home-round-dot" />
+                <span className="home-round home-round-dislike">✕</span>
+              </div>
+            </div>
+
+            <article className="home-note">
+              <h3>
+                Шукаєш роботу, яка тобі підходить?
+              </h3>
+              <strong>Знайди свій метч!</strong>
+              <p>
+                Розкажи нам про себе та свої побажання, а про все інше
+                подбаємо ми. Отримуй рекомендації вакансій, які справді
+                тобі підходять, — без нескінченного гортання стрічки.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        {/* Профіль для роботодавців */}
+        <section className="home-profile">
+          <div className="home-profile-art" aria-hidden="true">
+            <div className="home-chip-card home-chip-card-top">
+              <span className="home-chip-logo">H</span>
+              <div>
+                <strong>Менеджер із продажів</strong>
+                <small>Hyatt Конкорд Бейні</small>
+              </div>
+            </div>
+
+            <div className="home-chip-card home-chip-card-bottom">
+              <span className="home-chip-logo home-chip-logo-blue">N</span>
+              <div>
+                <strong>NovaTech</strong>
+                <small>Product Designer</small>
+              </div>
+            </div>
+
+            <div className="home-profile-card">
+              <span className="home-profile-avatar">ОБ</span>
+              <strong>Олександр Беннет</strong>
+            </div>
+
+            <div className="home-bubble">Тебе помітять роботодавці</div>
+
+            <img
+              src="/jellyjob-mark.svg"
+              alt=""
+              className="home-mascot home-mascot-profile"
+            />
+
+            <span className="home-profile-label">Ваш профіль</span>
+          </div>
+
+          <article className="home-profile-note">
+            <h3>
+              А що, якби роботодавці самі знаходили тебе?
+            </h3>
+            <strong>Тепер це можливо!</strong>
+            <p>
+              Заповни свій профіль, щоб роботодавці могли знаходити тебе
+              за навичками, досвідом і побажаннями. А ти тим часом
+              відкривай цікаві вакансії та знаходь роботу, яка тобі
+              підходить.
+            </p>
+          </article>
+        </section>
+
+        {/* Компанії */}
+        <section className="home-companies" id="home-companies">
+          <h2>
+            Обери компанію, яка
+            <br />
+            створена саме для тебе
+          </h2>
+
+          <p>
+            Пізнайся з компаніями, дізнайся їхню історію, познайомся з
+            командами та відчуй корпоративну культуру. Адже коли знайдеш
+            своє місце — ти одразу це зрозумієш.
+          </p>
+
+          <div className="home-logos">
+            {companies.map((company) => (
+              <div
+                key={company.name}
+                className={`home-logo home-logo-${company.variant}`}
+              >
+                {company.logo ? (
+                  <img src={company.logo} alt={company.name} />
+                ) : (
+                  <span>{company.name}</span>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Статистика та історії */}
+        <section className="home-section home-stats">
+          <h2>100 000 людей знайшли своє місце.</h2>
+
+          <p className="home-stats-lead">
+            <strong>Тепер твоя черга.</strong> Розпочни пошук роботи та
+            знайди компанію, у якій почуватимешся на своєму місці.
+          </p>
+
+          <div className="home-stats-art">
+            <div className="home-photo">
+              {TEAM_PHOTO && <img src={TEAM_PHOTO} alt="Команда JellyJob" />}
+            </div>
+
+            <article className="home-story">
+              <span className="home-story-tag">
+                <i>JJ</i> Історія Марії
+              </span>
+              <p>
+                «Я шукала не просто роботу, а місце, де зможу
+                розвиватися, бути собою та відчувати, що моя думка
+                справді важлива».
+              </p>
+              <button type="button" className="home-btn home-btn-dark home-btn-small">
+                Читати більше
+              </button>
+            </article>
+
+            <article className="home-fact home-fact-blue">
+              <h3>Щохвилини</h3>
+              <p>На нашому сайті з’являється нова вакансія.</p>
+            </article>
+
+            <article className="home-fact home-fact-violet">
+              <h3>82%</h3>
+              <p>
+                користувачів знаходять відповідні вакансії вже
+                протягом першого тижня пошуку.
+              </p>
+            </article>
+
+            <article className="home-fact home-fact-green">
+              <h3>Можливості</h3>
+              <p>
+                Керуй своєю кар’єрою, знаходь вакансії та обирай своє
+                майбутнє.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        {/* Твій старт */}
+        <section className="home-cta">
+          <h2>Твій старт</h2>
+
+          <p>
+            Не бійся змінювати напрямок і пробувати нове. Знайди
+            вакансію, яка стане початком чогось більшого.
+          </p>
+
+          <button
+            type="button"
+            className="home-btn home-btn-dark home-btn-small"
+            onClick={goToJobs}
+          >
+            Знайти роботу
+          </button>
+        </section>
+
+        {/* Футер */}
+        <footer className="home-footer">
+          <div className="home-footer-top">
+            <Link to="/home" className="home-footer-brand">
+              <img src="/jellyjob-mark.svg" alt="" />
+              <span>JellyJob</span>
+            </Link>
+
+            <nav className="home-footer-columns" aria-label="Футер">
+              <div>
+                <h4>Кандидатам</h4>
+                <Link to="/jobs">Знайти роботу</Link>
+                <Link to="/my-applications">Мої відгуки</Link>
+                <Link to="/dashboard-candidate">Мій профіль</Link>
+              </div>
+
+              <div>
+                <h4>Роботодавцям</h4>
+                <Link to="/create-vacancy">Створити вакансію</Link>
+                <Link to="/employer">Кабінет роботодавця</Link>
+                <Link to="/employer/reviews">Відгуки на вакансії</Link>
+              </div>
+
+              <div>
+                <h4>Про нас</h4>
+                <Link to="/about">Про нас</Link>
+                <Link to="/contact">Контакти</Link>
+              </div>
+            </nav>
+          </div>
+
+          <div className="home-footer-bottom">
+            <div className="home-footer-legal">
+              <a href="/privacy">Політика конфіденційності</a>
+              <a href="/terms">Умови користування</a>
+              <a href="/cookies">Cookies</a>
+            </div>
+
+            <span>© 2026 JellyJob. Всі права захищені.</span>
+          </div>
+        </footer>
+
+      </div>
+    </div>
+  );
+}

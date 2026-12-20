@@ -19,6 +19,7 @@ import ResetPasswordPage from './pages/ResetPasswordPage';
 import VerifyEmailPage from './pages/VerifyEmailPage';
 import AuthCallbackPage from './pages/AuthCallbackPage';
 
+import HomePage from './pages/HomePage';
 import WelcomePage from './pages/WelcomePage';
 import AboutPage from './pages/AboutPage';
 import ContactPage from './pages/ContactPage';
@@ -135,6 +136,7 @@ export default function App() {
           <Route element={<ProtectedRoute />}>
             <Route path="/profile" element={<AccountRedirect />} />
             <Route path="/dashboard" element={<AccountRedirect />} />
+            <Route path="/home" element={<HomePage />} />
 
             <Route
               path="/dashboard-candidate"
