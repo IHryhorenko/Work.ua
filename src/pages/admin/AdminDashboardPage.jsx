@@ -252,7 +252,11 @@ export default function AdminDashboardPage() {
       <header className="admin-topbar">
 
         <Link to="/admin" className="admin-brand">
-          <span className="admin-brand-icon">JJ</span>
+          <img
+            src="/jellyjob-mark.svg"
+            alt=""
+            className="admin-brand-icon"
+          />
           <span>JellyJob</span>
         </Link>
 
