@@ -1066,12 +1066,12 @@ button:active { transform: scale(.975); }
 .jellyjob-brand {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 6px;
   flex: 0 0 auto;
   line-height: 0;
 }
-.jellyjob-brand-mark { width: 25px; height: 20px; object-fit: contain; }
-.jellyjob-brand-word { width: 55px; height: 14px; object-fit: contain; }
+.jellyjob-brand-mark { width: 32px; height: 26px; object-fit: contain; }
+.jellyjob-brand-word { width: 72px; height: 19px; object-fit: contain; }
 .brand-button {
   display: inline-flex;
   align-items: center;
