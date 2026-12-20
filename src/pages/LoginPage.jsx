@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
-import { login, getCurrentUser } from '../services/authService';
+import { login } from '../services/authService';
 import { useNotification } from '../components/NotificationProvider';
 import GoogleLoginButton from '../components/GoogleLoginButton';
 import AuthLayout from '../components/AuthLayout';
@@ -20,9 +20,13 @@ export default function LoginPage() {
   setLoading(true);
 
   try {
-    await login(email, password);
+    const loginData = await login(email, password);
 
-    const user = await getCurrentUser();
+    console.log('Login response:', loginData);
+    console.log('User:', loginData?.user);
+    console.log('Role:', loginData?.user?.role);
+
+    const user = loginData?.user;
     const role = Number(user?.role);
 
     if (role === 2) {
@@ -35,7 +39,7 @@ export default function LoginPage() {
       notify('Вхід успішний!', 'success');
       navigate('/dashboard', { replace: true });
     } else {
-      console.error('Невідома роль користувача:', user);
+      console.error('Невідома роль:', user);
       notify('Не вдалося визначити роль користувача', 'error');
     }
   } catch (error) {
