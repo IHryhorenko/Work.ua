@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
@@ -31,28 +30,15 @@ export default function LoginPage() {
         userData?.data ||
         userData;
 
-      const role = user?.role;
+      const role = Number(user?.role);
 
-      // Backend використовує:
-      // 0 - JobSeeker
-      // 1 - Employer
-      // 2 - Admin
-
-      const isEmployer =
-        role === 1 ||
-        String(role).toLowerCase() === 'employer' ||
-        String(role).toLowerCase() === 'company' ||
-        Boolean(user?.companyId);
-
-      const isCandidate =
-        role === 0 ||
-        String(role).toLowerCase() === 'jobseeker' ||
-        String(role).toLowerCase() === 'candidate';
-
-      if (isEmployer) {
+      if (role === 2) {
+        notify('Вхід успішний!', 'success');
+        navigate('/admin', { replace: true });
+      } else if (role === 1) {
         notify('Вхід успішний!', 'success');
         navigate('/employer', { replace: true });
-      } else if (isCandidate) {
+      } else if (role === 0) {
         notify('Вхід успішний!', 'success');
         navigate('/dashboard', { replace: true });
       } else {
