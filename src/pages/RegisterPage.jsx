@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { register } from '../services/authService';
 import { useNotification } from '../components/NotificationProvider';
@@ -9,11 +9,13 @@ import AuthLayout from '../components/AuthLayout';
 
 export default function RegisterPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { notify } = useNotification();
 
   const role = sessionStorage.getItem('registrationRole') || 'candidate';
   const isEmployer = role === 'employer';
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState(searchParams.get('continue') === '1' ? 2 : 1);
+  const savedDraft = JSON.parse(sessionStorage.getItem('registrationDraft') || '{}');
 
   const [form, setForm] = useState({
     firstName: '',
@@ -24,6 +26,7 @@ export default function RegisterPage() {
     companyName: '',
     companyWebsite: '',
     companyDescription: '',
+    ...savedDraft,
   });
 
   const [message, setMessage] = useState('');
@@ -49,7 +52,8 @@ export default function RegisterPage() {
         return;
       }
 
-      setStep(2);
+      sessionStorage.setItem('registrationDraft', JSON.stringify(form));
+      navigate('/choose-role');
       return;
     }
 
@@ -90,6 +94,7 @@ export default function RegisterPage() {
       );
 
       sessionStorage.removeItem('registrationRole');
+      sessionStorage.removeItem('registrationDraft');
 
       setSuccess(true);
       setMessage('Реєстрацію успішно виконано! Тепер можна увійти.');
@@ -135,7 +140,7 @@ export default function RegisterPage() {
 
             <p className="auth-subtitle">
               {step === 1
-                ? 'Заповни особисту інформацію'
+                ? 'Спочатку заповни основні дані'
                 : 'Заверши створення акаунту'}
             </p>
 
@@ -143,7 +148,7 @@ export default function RegisterPage() {
               <div className="register-stepper" aria-label={`Крок ${step} з 2`}>
                 <div className={`register-step ${step >= 1 ? 'active' : ''}`}>
                   <span>1</span>
-                  <small>Особиста інформація</small>
+                  <small>Основні дані</small>
                 </div>
 
                 <div className={`register-step-line ${step === 2 ? 'complete' : ''}`} />
@@ -267,7 +272,8 @@ export default function RegisterPage() {
                       type="button"
                       onClick={() => {
                         setMessage('');
-                        setStep(1);
+                        sessionStorage.setItem('registrationDraft', JSON.stringify(form));
+                        navigate('/choose-role');
                       }}
                     >
                       Назад

@@ -6,7 +6,7 @@ export default function ChooseRolePage() {
 
   const chooseRole = (role) => {
     sessionStorage.setItem('registrationRole', role);
-    navigate('/register');
+    navigate('/register?continue=1');
   };
 
   return (

@@ -76,7 +76,7 @@ export default function WelcomePage() {
           <button
             type="button"
             className="pill-button role-pill"
-            onClick={() => navigate('/choose-role')}
+            onClick={() => navigate('/register')}
           >
             Створити акаунт
           </button>
