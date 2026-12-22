@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams, Link } from 'react-router-dom';
-import { getCurrentUser, logout } from '../services/authService';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { logout } from '../services/authService';
 import {
   getProfile,
   uploadCv,
@@ -8,125 +8,155 @@ import {
   deleteCv,
   updateProfile,
 } from '../services/profileService';
+import {
+  loadResumes,
+  saveResumes,
+  getCompletion,
+} from '../services/resumeStorage';
 import SiteHeader from '../components/SiteHeader';
+import Icon from '../components/candidate/Icon';
+import ResumeDetail from '../components/candidate/ResumeDetail';
+import ResumeWizard from '../components/candidate/ResumeWizard';
+import VacancyList from '../components/candidate/VacancyList';
+import { HIDDEN, SAVED } from '../services/vacancyLists';
+import './CandidateDashboardPage.css';
+import './JobsPage.css';
 
 const sections = [
-  { id: 'profile', label: 'Мій профіль', icon: '◉' },
-  { id: 'views', label: 'Перегляди анкет', icon: '▤' },
-  { id: 'reviews', label: 'Мої відгуки', icon: '▣' },
-  { id: 'favorites', label: 'Обрані вакансії', icon: '☆' },
-  { id: 'hidden', label: 'Приховані вакансії', icon: '⌑' },
+  { id: 'profile', label: 'Мій профіль' },
+  { id: 'views', label: 'Перегляди анкети' },
+  { id: 'reviews', label: 'Мої відгуки' },
+  { id: 'favorites', label: 'Обрані вакансії' },
+  { id: 'hidden', label: 'Приховані вакансії' },
 ];
 
+const emptySections = {
+  views: {
+    lead: 'Вашу анкету ще не переглядали.',
+    description: 'Тут з’являться роботодавці, які відкрили вашу анкету.',
+  },
+  favorites: {
+    lead: 'Ви ще не зберегли жодної вакансії.',
+    description: 'Перегляньте рекомендовані пропозиції або скористайтеся пошуком, щоб знайти роботу, яка вам до душі!',
+  },
+  hidden: {
+    lead: 'Ви ще не приховали жодної вакансії.',
+    description: 'Приховані вакансії з’являться в цьому розділі.',
+  },
+};
+
+// Перегляди анкет: [{ id, viewedAt, company, size, since }]
+function ViewsList({ views }) {
+  return views.map((view) => (
+    <article className="cd-view" key={view.id}>
+      <time>{new Date(view.viewedAt).toLocaleString('uk-UA', { dateStyle: 'short', timeStyle: 'short' })}</time>
+      <h2>{view.company}</h2>
+      <p>
+        {view.size && <span><Icon name="people" size={15} /> {view.size}</span>}
+        {view.since && <span><Icon name="calendar" size={15} /> з {view.since} року на ринку</span>}
+      </p>
+    </article>
+  ));
+}
+
+function Nothing({ section }) {
+  return (
+    <div className="cd-nothing">
+      <h2>Тут поки що порожньо</h2>
+      <h3>{emptySections[section].lead}</h3>
+      <p>{emptySections[section].description}</p>
+    </div>
+  );
+}
+
 export default function CandidateDashboardPage() {
-  const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
+  const [resumes, setResumes] = useState([]);
 
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [cvActionLoading, setCvActionLoading] = useState(false);
 
   const [error, setError] = useState('');
+  const [storageError, setStorageError] = useState('');
   const [cvMessage, setCvMessage] = useState('');
-  const [editingProfile, setEditingProfile] = useState(false);
-  const [profileForm, setProfileForm] = useState({
-    firstName: '',
-    lastName: '',
-    phone: '',
-    about: '',
-    cityId: null,
-    dateOfBirth: '',
-  });
-  const [profileMessage, setProfileMessage] = useState('');
-  const [profileError, setProfileError] = useState('');
-  const [savingProfile, setSavingProfile] = useState(false);
 
-  const [activeSection, setActiveSection] = useState('profile');
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const requestedTab = searchParams.get('tab');
+  const activeSection = emptySections[requestedTab] ? requestedTab : 'profile';
+  const openedResume = resumes.find((item) => item.id === searchParams.get('resume'));
 
   useEffect(() => {
-    const requestedTab = searchParams.get('tab');
-    if (sections.some((section) => section.id === requestedTab)) {
-      setActiveSection(requestedTab);
-    }
-  }, [searchParams]);
+    let active = true;
 
-  useEffect(() => {
-  let active = true;
-
-  async function loadDashboard() {
-    try {
-      const profileData = await getProfile();
-
-      if (!active) return;
-
-      setUser(profileData);
-      setProfile(profileData);
-    } catch (err) {
-      if (active) {
-        setError(err.message || 'Не вдалося завантажити профіль.');
-      }
-    } finally {
-      if (active) {
-        setLoading(false);
+    async function loadDashboard() {
+      try {
+        const data = await getProfile();
+        if (!active) return;
+        setProfile(data);
+        setResumes(loadResumes(data.email || data.id));
+      } catch (err) {
+        if (active) setError(err.message || 'Не вдалося завантажити профіль.');
+      } finally {
+        if (active) setLoading(false);
       }
     }
-  }
 
-  loadDashboard();
+    loadDashboard();
 
-  return () => {
-    active = false;
-  };
-}, []);
+    return () => {
+      active = false;
+    };
+  }, []);
 
-    const handleLogout = async () => {
+  async function handleLogout() {
     try {
       await logout();
     } finally {
       navigate('/login', { replace: true });
     }
-  };
-
-  function startProfileEditing() {
-    setProfileForm({
-      firstName: user?.firstName || '',
-      lastName: user?.lastName || '',
-      phone: profile?.phone || profile?.phoneNumber || '',
-      about: profile?.about || profile?.description || '',
-      cityId: profile?.cityId ?? null,
-      dateOfBirth: profile?.dateOfBirth || '',
-    });
-    setProfileMessage('');
-    setProfileError('');
-    setEditingProfile(true);
   }
 
-  async function handleProfileSave(event) {
-    event.preventDefault();
-    setSavingProfile(true);
-    setProfileError('');
-    setProfileMessage('');
-    try {
-      const updated = await updateProfile({
-        firstName: profileForm.firstName.trim(),
-        lastName: profileForm.lastName.trim(),
-        phone: profileForm.phone.trim(),
-        about: profileForm.about.trim(),
-        cityId: profileForm.cityId,
-        dateOfBirth: profileForm.dateOfBirth,
-      });
-      const updatedUser = updated?.user || updated?.profile || updated || {};
-      setUser((current) => ({ ...current, ...updatedUser, firstName: updatedUser.firstName ?? profileForm.firstName.trim(), lastName: updatedUser.lastName ?? profileForm.lastName.trim() }));
-      setProfile((current) => ({ ...current, ...updatedUser, phone: updatedUser.phone ?? profileForm.phone.trim(), about: updatedUser.about ?? profileForm.about.trim() }));
-      setEditingProfile(false);
-      setProfileMessage('Зміни успішно збережено.');
-    } catch (err) {
-      setProfileError(err.message || 'Не вдалося зберегти зміни.');
-    } finally {
-      setSavingProfile(false);
-    }
+  function storeResumes(next) {
+    setResumes(next);
+    setStorageError(
+      saveResumes(profile.email || profile.id, next)
+        ? ''
+        : 'Браузер не дозволив зберегти анкету. Після перезавантаження зміни зникнуть.'
+    );
+  }
+
+  function handleCreate() {
+    setSearchParams({ create: '1' });
+    window.scrollTo({ top: 0 });
+  }
+
+  async function handleWizardSubmit(changes, resume) {
+    await handleProfileSave(changes);
+    storeResumes([...resumes, resume]);
+    setSearchParams({});
+  }
+
+  function handleDelete(id) {
+    if (!window.confirm('Ви дійсно хочете видалити анкету?')) return;
+    storeResumes(resumes.filter((item) => item.id !== id));
+    setSearchParams({});
+  }
+
+  // Зміни особистих даних зберігаються на сервері
+  async function handleProfileSave(changes) {
+    const next = { ...profile, ...changes };
+    const updated = await updateProfile({
+      firstName: next.firstName || '',
+      lastName: next.lastName || '',
+      phone: next.phone || '',
+      about: next.about || '',
+      cityId: next.cityId ?? null,
+      dateOfBirth: next.dateOfBirth || null,
+    });
+    setProfile(updated);
   }
 
   async function handleCvUpload(event) {
@@ -229,287 +259,122 @@ export default function CandidateDashboardPage() {
     }
   }
 
-  if (loading) {
+  if (loading || error || !profile) {
     return (
-      <main className="candidate-dashboard">
-        <SiteHeader />
-        <div className="dashboard-loading">
-          Завантаження профілю...
+      <main className="candidate-dashboard cd-page">
+        <SiteHeader compact />
+        <div className="cd-status">
+          {loading ? (
+            <p>Завантаження профілю...</p>
+          ) : (
+            <>
+              <p>{error || 'Не вдалося завантажити профіль.'}</p>
+              <button className="cd-button" type="button" onClick={() => navigate('/login')}>
+                Увійти знову
+              </button>
+            </>
+          )}
         </div>
       </main>
     );
   }
 
-  if (error || !user) {
-    return (
-      <main className="candidate-dashboard">
-        <SiteHeader />
-        <div className="dashboard-loading">
-          <p>{error || 'Не вдалося завантажити профіль.'}</p>
-          <button
-            className="dashboard-primary-button"
-            onClick={() => navigate('/login')}
-          >
-            Увійти знову
+  const firstName = profile.firstName || '';
+  const lastName = profile.lastName || '';
+  const fullName = `${firstName} ${lastName}`.trim() || profile.email || 'Кандидат';
+  const initials = (
+    `${firstName[0] || ''}${lastName[0] || ''}` || profile.email?.[0] || 'К'
+  ).toUpperCase();
+  const photo = resumes.find((item) => item.photo)?.photo;
+  const person = {
+    ...profile,
+    firstName,
+    lastName,
+    phone: profile.phone || profile.phoneNumber || '',
+    about: profile.about || '',
+  };
+
+  const cvCard = (
+    <section className="cd-card">
+      <h2>Моє резюме (PDF)</h2>
+      {profile.hasCv ? (
+        <>
+          <p className="cd-text">
+            {profile.cvFileName}
+            {profile.cvSizeBytes ? ` · ${(profile.cvSizeBytes / 1024 / 1024).toFixed(2)} МБ` : ''}
+          </p>
+          <button className="cd-link" type="button" onClick={handleCvDownload} disabled={cvActionLoading}>
+            Скачати
           </button>
-        </div>
+          <button className="cd-link" type="button" onClick={handleCvDelete} disabled={cvActionLoading}>
+            Видалити
+          </button>
+        </>
+      ) : (
+        <p className="cd-text">Резюме ще не завантажено. PDF, до 5 МБ.</p>
+      )}
+      <label className="cd-link">
+        {uploading ? 'Завантаження...' : profile.hasCv ? 'Замінити PDF' : 'Завантажити PDF'}
+        <input
+          className="visually-hidden"
+          type="file"
+          accept=".pdf,application/pdf"
+          onChange={handleCvUpload}
+          disabled={uploading}
+        />
+      </label>
+      {cvMessage && <p className="cd-text" role="status">{cvMessage}</p>}
+    </section>
+  );
+
+  if (searchParams.get('create')) {
+    return (
+      <main className="candidate-dashboard cd-page">
+        <SiteHeader compact />
+        <ResumeWizard profile={person} onSubmit={handleWizardSubmit} onCancel={() => setSearchParams({})} />
       </main>
     );
   }
 
-  const firstName = user.firstName || '';
-  const lastName = user.lastName || '';
+  if (openedResume) {
+    return (
+      <main className="candidate-dashboard cd-page">
+        <SiteHeader compact />
+        {storageError && <p className="cd-error cd-status" role="alert">{storageError}</p>}
+        <ResumeDetail
+          key={openedResume.id}
+          resume={openedResume}
+          profile={person}
+          initials={initials}
+          cvCard={cvCard}
+          onChange={(updated) =>
+            storeResumes(resumes.map((item) => (item.id === updated.id ? updated : item)))
+          }
+          onProfileSave={handleProfileSave}
+          onBack={() => setSearchParams({})}
+          onDelete={() => handleDelete(openedResume.id)}
+        />
+      </main>
+    );
+  }
 
-  const fullName =
-    `${firstName} ${lastName}`.trim() ||
-    user.email ||
-    'Кандидат';
+  return (
+    <main className="candidate-dashboard cd-page">
+      <SiteHeader compact />
 
-  const initials =
-    `${firstName[0] || ''}${lastName[0] || ''}` ||
-    user.email?.[0]?.toUpperCase() ||
-    'К';
-
-  const activeLabel =
-    sections.find((section) => section.id === activeSection)?.label ||
-    'Мій профіль';
-
-  const renderContent = () => {
-    if (activeSection === 'profile') {
-      return (
-        <section className="dashboard-profile-content">
-          <div className="dashboard-section-heading">
-            <div>
-              <span className="dashboard-eyebrow">
-                ОСОБИСТИЙ КАБІНЕТ
-              </span>
-              <h1>Мій профіль</h1>
+      <div className="cd-layout">
+        <aside className="cd-sidebar">
+          <div className="cd-user">
+            <div className="cd-photo" aria-hidden="true">
+              {photo && <img src={photo} alt="" />}
             </div>
-
-            <span className="profile-completion">
-              Профіль активний <i />
+            <strong>{fullName}</strong>
+            <span>
+              <Icon name="mail" /> {profile.email}
             </span>
           </div>
 
-          <div className="profile-details-card">
-            <div className="profile-details-heading">
-              <div className="profile-avatar-large">
-                {initials.toUpperCase()}
-              </div>
-
-              <div>
-                <h2>{fullName}</h2>
-                <p>{user.email || 'Email не вказано'}</p>
-              </div>
-            </div>
-
-            <div className="profile-info-grid">
-              <div>
-                <span>Ім’я</span>
-                <strong>{firstName || 'Не вказано'}</strong>
-              </div>
-
-              <div>
-                <span>Прізвище</span>
-                <strong>{lastName || 'Не вказано'}</strong>
-              </div>
-
-              <div>
-                <span>Електронна пошта</span>
-                <strong>{user.email || 'Не вказано'}</strong>
-              </div>
-
-              <div>
-                <span>Тип облікового запису</span>
-                <strong>Кандидат</strong>
-              </div>
-            </div>
-
-            {!editingProfile && (
-              <button className="dashboard-primary-button" type="button" onClick={startProfileEditing}>
-                Редагувати профіль
-              </button>
-            )}
-
-            {profileMessage && <p role="status">{profileMessage}</p>}
-            {profileError && <p role="alert">{profileError}</p>}
-
-            {editingProfile && (
-              <form className="dashboard-edit-profile-form" onSubmit={handleProfileSave}>
-                <label>Ім’я *<input value={profileForm.firstName} onChange={(event) => setProfileForm((current) => ({ ...current, firstName: event.target.value }))} required maxLength={80} /></label>
-                <label>Прізвище *<input value={profileForm.lastName} onChange={(event) => setProfileForm((current) => ({ ...current, lastName: event.target.value }))} required maxLength={80} /></label>
-                <label>Номер телефону<input type="tel" value={profileForm.phone} onChange={(event) => setProfileForm((current) => ({ ...current, phone: event.target.value }))} maxLength={30} placeholder="+421…" /></label>
-                <label>Про себе<textarea value={profileForm.about} onChange={(event) => setProfileForm((current) => ({ ...current, about: event.target.value }))} rows={4} maxLength={1000} placeholder="Коротко розкажіть про себе…" /></label>
-                <div className="dashboard-edit-profile-actions">
-                  <button className="secondary-button" type="button" onClick={() => setEditingProfile(false)} disabled={savingProfile}>Скасувати</button>
-                  <button className="dashboard-primary-button" type="submit" disabled={savingProfile}>{savingProfile ? 'Збереження…' : 'Зберегти зміни'}</button>
-                </div>
-              </form>
-            )}
-          </div>
-
-          <div className="profile-details-card">
-            <h2>Моє резюме</h2>
-
-            {profile?.hasCv ? (
-              <>
-                <p>
-                  <strong>Файл:</strong> {profile.cvFileName}
-                </p>
-
-                {profile.cvSizeBytes && (
-                  <p>
-                    <strong>Розмір:</strong>{' '}
-                    {(profile.cvSizeBytes / 1024 / 1024).toFixed(2)} МБ
-                  </p>
-                )}
-
-                <button
-                  className="primary-button"
-                  type="button"
-                  onClick={handleCvDownload}
-                  disabled={cvActionLoading}
-                >
-                  Скачати резюме
-                </button>
-
-                <button
-                  className="secondary-button"
-                  type="button"
-                  onClick={handleCvDelete}
-                  disabled={cvActionLoading}
-                >
-                  Видалити резюме
-                </button>
-              </>
-            ) : (
-              <p>Резюме ще не завантажено.</p>
-            )}
-
-            <label className="primary-button">
-              {uploading
-                ? 'Завантаження...'
-                : profile?.hasCv
-                  ? 'Замінити PDF'
-                  : 'Завантажити PDF'}
-
-              <input
-                type="file"
-                accept=".pdf,application/pdf"
-                onChange={handleCvUpload}
-                disabled={uploading}
-                hidden
-              />
-            </label>
-
-            <p>Формат: PDF. Максимальний розмір: 5 МБ.</p>
-
-            {cvMessage && (
-              <p role="status">{cvMessage}</p>
-            )}
-          </div>
-
-          <div className="dashboard-tip">
-            <span>✦</span>
-            <div>
-              <strong>Зроби профіль помітнішим</strong>
-              <p>
-                Заповни інформацію про себе, щоб роботодавцям
-                було легше знайти тебе.
-              </p>
-            </div>
-          </div>
-        </section>
-      );
-    }
-
-    if (activeSection === 'reviews') {
-      return (
-        <section className="dashboard-section-content">
-          <span className="dashboard-eyebrow">АКТИВНІСТЬ</span>
-          <h1>Мої відгуки</h1>
-
-          <p className="dashboard-section-description">
-            Історія вакансій, на які ти надсилав відгуки.
-          </p>
-
-          <button
-            className="dashboard-primary-button"
-            onClick={() => navigate('/candidate/reviews')}
-          >
-            Переглянути історію відгуків
-          </button>
-        </section>
-      );
-    }
-
-    const emptyContent = {
-      views: {
-        title: 'Тут з’являться переглянуті анкети',
-        description:
-          'Коли ти переглядатимеш анкети роботодавців, вони відображатимуться в цьому розділі.',
-        symbol: '▤',
-      },
-      favorites: {
-        title: 'Тут будуть обрані вакансії',
-        description:
-          'Зберігай цікаві вакансії, щоб швидко повернутися до них пізніше.',
-        symbol: '☆',
-      },
-      hidden: {
-        title: 'Прихованих вакансій поки немає',
-        description:
-          'Вакансії, які ти приховаєш, з’являться в цьому розділі.',
-        symbol: '⌑',
-      },
-    }[activeSection];
-
-    return (
-      <section className="dashboard-section-content">
-        <span className="dashboard-eyebrow">
-          ТВІЙ ПРОСТІР JELLYJOB
-        </span>
-
-        <h1>{activeLabel}</h1>
-
-        <div className="dashboard-empty-state">
-          <div className="empty-state-symbol">
-            {emptyContent.symbol}
-          </div>
-
-          <h2>{emptyContent.title}</h2>
-          <p>{emptyContent.description}</p>
-
-          <button
-            className="dashboard-primary-button"
-            onClick={() => navigate('/')}
-          >
-            Знайти вакансії
-          </button>
-        </div>
-      </section>
-    );
-  };
-
-  return (
-    <main className="candidate-dashboard">
-      <SiteHeader />
-
-      <div className="dashboard-layout">
-        <aside className="dashboard-sidebar">
-          <div className="sidebar-profile">
-            <div className="sidebar-avatar">
-              {initials.toUpperCase()}
-            </div>
-
-            <strong>{fullName}</strong>
-            <span className="sidebar-email">✉ {user.email}</span>
-          </div>
-
-          <nav
-            className="dashboard-side-nav"
-            aria-label="Меню особистого кабінету"
-          >
+          <nav aria-label="Меню особистого кабінету">
             {sections.map((section) => (
               <button
                 type="button"
@@ -519,32 +384,85 @@ export default function CandidateDashboardPage() {
                   if (section.id === 'reviews') {
                     navigate('/candidate/reviews');
                   } else {
-                    setActiveSection(section.id);
-                    navigate('/dashboard', { replace: true });
+                    setSearchParams(section.id === 'profile' ? {} : { tab: section.id });
                   }
                 }}
               >
-                <span className="side-nav-icon">
-                  {section.icon}
-                </span>
                 {section.label}
               </button>
             ))}
-
-            <button
-              type="button"
-              className="logout-nav-button"
-              onClick={handleLogout}
-            >
-              <span className="side-nav-icon">↪</span>
+            <button type="button" onClick={handleLogout}>
               Вийти з акаунту
             </button>
           </nav>
         </aside>
 
-        <div className="dashboard-main-content" key={activeSection}>
-          {renderContent()}
-        </div>
+        {activeSection === 'profile' ? (
+          <section className="cd-content">
+            <div className="cd-heading">
+              <h1>Мої анкети</h1>
+              <button className="cd-create" type="button" onClick={handleCreate}>
+                Створити анкету
+                <span><Icon name="plus" size={14} /></span>
+              </button>
+            </div>
+
+            {storageError && <p className="cd-error" role="alert">{storageError}</p>}
+
+            {resumes.length === 0 && (
+              <div className="cd-empty">
+                <p>У вас ще немає анкет.</p>
+                <button className="cd-button" type="button" onClick={handleCreate}>
+                  Створити анкету
+                </button>
+              </div>
+            )}
+
+            {resumes.map((resume) => (
+              <button
+                className="cd-resume"
+                type="button"
+                key={resume.id}
+                onClick={() => setSearchParams({ resume: resume.id })}
+              >
+                <span className="cd-initials">
+                  {resume.photo ? <img src={resume.photo} alt="" /> : initials}
+                </span>
+                <span className="cd-resume-info">
+                  <span className="cd-badges">
+                    <b>{getCompletion(resume, person)}%</b>
+                    <i>Професійне</i>
+                  </span>
+                  <strong>{resume.position || 'Нова анкета'}</strong>
+                  <span>Доступно роботодавцям</span>
+                  <span className="cd-stats">
+                    <span><Icon name="eye" /> Перегляди</span>
+                    <span><Icon name="file" /> Вакансій</span>
+                  </span>
+                </span>
+              </button>
+            ))}
+          </section>
+        ) : (
+          <section className="cd-content">
+            {activeSection === 'views' && (
+              <div className="cd-heading">
+                <h1>Перегляди анкети</h1>
+              </div>
+            )}
+            {activeSection === 'views' && (profile.views?.length ? (
+              <ViewsList views={profile.views} />
+            ) : (
+              <Nothing section="views" />
+            ))}
+            {activeSection === 'favorites' && (
+              <VacancyList key="favorites" listKey={SAVED} action="Прибрати" empty={<Nothing section="favorites" />} />
+            )}
+            {activeSection === 'hidden' && (
+              <VacancyList key="hidden" listKey={HIDDEN} action="Розблокувати" empty={<Nothing section="hidden" />} />
+            )}
+          </section>
+        )}
       </div>
     </main>
   );

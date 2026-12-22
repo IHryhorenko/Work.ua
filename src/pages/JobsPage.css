@@ -1,0 +1,48 @@
+.jobs-deck { position: relative; width: min(1232px, 100%); margin: 0 auto; padding: 36px 16px 0; display: flex; flex-direction: column; align-items: center; }
+.jobs-round { position: absolute; top: 24px; width: 30px; height: 30px; display: grid; place-items: center; border: 0; border-radius: 50%; background: #add536; color: #fff; cursor: pointer; }
+.jobs-prev { left: 34px; }
+.jobs-star { right: 34px; }
+.jobs-star[aria-pressed='true'] svg { fill: #fff; }
+.jobs-round:disabled { opacity: .35; cursor: default; }
+
+.jobs-card { position: relative; width: min(760px, 100%); margin-top: 72px; border-radius: 22px; background: #fff; animation: jobs-in .3s ease; }
+.jobs-card::before { content: ''; position: absolute; inset: 0 0 auto; height: 38px; border-radius: 22px 22px 0 0; background: #add536; }
+.jobs-logo { position: absolute; top: -83px; left: 38px; width: 202px; height: 202px; display: grid; place-items: center; overflow: hidden; border: 2px solid #cfe58a; border-radius: 50%; background: #fff; font-size: 72px; font-weight: 700; color: #add536; }
+.jobs-logo img { width: 62%; height: 62%; object-fit: contain; }
+.cd-page .jobs-card h1 { position: relative; min-height: 38px; margin: 0; padding: 8px 20px 6px 255px; color: #fff; font-size: 18px; }
+.jobs-meta { min-height: 100px; margin: 0; padding: 12px 20px 8px 255px; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+.jobs-meta li { display: flex; align-items: center; gap: 9px; overflow-wrap: anywhere; }
+.jobs-meta svg { flex-shrink: 0; color: #add536; }
+.jobs-body { padding: 18px 43px 0; font-size: 12.500px; line-height: 1.45; overflow-wrap: anywhere; }
+.jobs-body p { white-space: pre-line; }
+.cd-page .jobs-body h2 { margin: 18px 0 4px; font-size: 16px; }
+.jobs-body ul { margin: 0; padding-left: 20px; }
+.jobs-clamp { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.jobs-apply { display: inline-block; margin-top: 18px; padding: 8px 22px; border-radius: 20px; background: #add536; color: #173319; font-weight: 500; text-decoration: none; }
+.jobs-toggle { display: block; margin: 0 auto; padding: 14px; border: 0; background: transparent; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+.jobs-actions { display: flex; gap: 62px; margin-top: 30px; }
+.jobs-actions button { width: 50px; height: 50px; display: grid; place-items: center; border: 0; border-radius: 50%; color: #fff; cursor: pointer; }
+.jobs-actions button:hover { transform: scale(1.08); }
+.jobs-like { background: #add536; }
+.jobs-like svg { fill: #fff; }
+.jobs-dislike { background: #ef5350; }
+.jobs-block { margin-top: 36px; padding: 0; border: 0; background: transparent; font-size: 15px; font-weight: 700; cursor: pointer; }
+
+.jobs-filters { width: min(760px, calc(100% - 32px)); margin: 16px auto 0; padding: 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; border: 1px solid #849581; border-radius: 12px; background: #fff; }
+
+/* Списки обраних і прихованих у кабінеті */
+.jobs-row { margin-bottom: 8px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 14px; border: 1px solid #849581; border-radius: 9px; background: #fbfcf9; font-size: 12px; }
+.jobs-row a { display: block; margin-bottom: 4px; color: #173319; font-size: 15px; font-weight: 700; }
+
+@keyframes jobs-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 640px) {
+  .jobs-prev { left: 16px; }
+  .jobs-star { right: 16px; }
+  .jobs-card { margin-top: 100px; }
+  .jobs-logo { top: -70px; left: calc(50% - 55px); width: 110px; height: 110px; font-size: 40px; }
+  .cd-page .jobs-card h1 { margin-top: 0; padding: 50px 18px 4px; color: #173319; text-align: center; }
+  .jobs-meta { padding: 8px 18px; }
+  .jobs-body { padding: 8px 18px 0; }
+}
