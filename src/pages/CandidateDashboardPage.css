@@ -292,3 +292,25 @@
   .cd-close { left: auto; right: 12px; top: 26px; border: 1px solid #add536; }
 }
 .cd-wizard .cd-switch { font-size: 12px; }
+
+/* Історія відгуків */
+.cd-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.cd-tabs button { display: flex; align-items: center; gap: 7px; padding: 6px 12px; border: 1px solid var(--cd-border); border-radius: 18px; background: #fbfcf9; color: var(--cd-ink); font-size: 12px; font-weight: 300; cursor: pointer; }
+.cd-tabs button[aria-pressed='true'] { border-color: var(--cd-lime); background: #e4f1bd; font-weight: 500; }
+.cd-tabs span { font-size: 10px; font-weight: 700; }
+.cd-application { margin-bottom: 8px; padding: 12px 16px 14px; border: 1px solid var(--cd-border); border-radius: 9px; background: #fbfcf9; font-size: 12px; overflow-wrap: anywhere; }
+.cd-application-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 10px; }
+.cd-page .cd-application h2 { margin: 6px 0 8px; font-size: 17px; }
+.cd-application h2 a { color: inherit; text-decoration: none; }
+.cd-application h2 a:hover { text-decoration: underline; }
+.cd-application > p { display: flex; align-items: center; gap: 7px; }
+.cd-application svg { flex-shrink: 0; color: var(--cd-lime); }
+.cd-application details { margin-top: 10px; }
+.cd-application summary { cursor: pointer; font-weight: 700; }
+.cd-application details p { margin-top: 6px; line-height: 1.5; white-space: pre-line; }
+.cd-status-badge { padding: 2px 9px; border: 1px solid #9aa595; border-radius: 6px; font-size: 11px; font-weight: 500; }
+.cd-status-viewed { border-color: #6b9bd1; background: #e8f1fb; color: #23558c; }
+.cd-status-invited { border-color: var(--cd-lime); background: var(--cd-lime); color: #173319; }
+.cd-status-rejected { border-color: #e3a1a0; background: #fdeeee; color: #a52828; }
+.cd-page p.cd-success { margin-bottom: 12px; padding: 10px 14px; border-radius: 8px; background: #e4f1bd; font-size: 12px; }
+.cd-nothing a.cd-button { align-self: center; text-decoration: none; }

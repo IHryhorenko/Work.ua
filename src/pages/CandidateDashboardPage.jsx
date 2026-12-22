@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { logout } from '../services/authService';
 import {
   getProfile,
@@ -17,6 +17,7 @@ import SiteHeader from '../components/SiteHeader';
 import Icon from '../components/candidate/Icon';
 import ResumeDetail from '../components/candidate/ResumeDetail';
 import ResumeWizard from '../components/candidate/ResumeWizard';
+import ApplicationsHistory from '../components/candidate/ApplicationsHistory';
 import VacancyList from '../components/candidate/VacancyList';
 import { HIDDEN, SAVED } from '../services/vacancyLists';
 import './CandidateDashboardPage.css';
@@ -82,10 +83,11 @@ export default function CandidateDashboardPage() {
   const [cvMessage, setCvMessage] = useState('');
 
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const requestedTab = searchParams.get('tab');
-  const activeSection = emptySections[requestedTab] ? requestedTab : 'profile';
+  const activeSection = sections.some((section) => section.id === requestedTab) ? requestedTab : 'profile';
   const openedResume = resumes.find((item) => item.id === searchParams.get('resume'));
 
   useEffect(() => {
@@ -381,11 +383,7 @@ export default function CandidateDashboardPage() {
                 key={section.id}
                 className={activeSection === section.id ? 'active' : ''}
                 onClick={() => {
-                  if (section.id === 'reviews') {
-                    navigate('/candidate/reviews');
-                  } else {
-                    setSearchParams(section.id === 'profile' ? {} : { tab: section.id });
-                  }
+                  setSearchParams(section.id === 'profile' ? {} : { tab: section.id });
                 }}
               >
                 {section.label}
@@ -445,6 +443,9 @@ export default function CandidateDashboardPage() {
           </section>
         ) : (
           <section className="cd-content">
+            {activeSection === 'reviews' && (
+              <ApplicationsHistory submitted={location.state?.applicationSubmitted} />
+            )}
             {activeSection === 'views' && (
               <div className="cd-heading">
                 <h1>Перегляди анкети</h1>
