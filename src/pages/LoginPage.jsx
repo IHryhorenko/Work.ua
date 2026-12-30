@@ -130,7 +130,7 @@ export default function LoginPage() {
             <button
               className="pill-button outline-pill"
               type="button"
-              onClick={() => navigate('/choose-role')}
+              onClick={() => navigate('/register')}
             >
               Зареєструватися
             </button>

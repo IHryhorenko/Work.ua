@@ -1623,3 +1623,29 @@ html { scroll-behavior: smooth; }
   .info-page-lead { font-size: 16px; }
   .info-page-section { margin-top: 32px; padding: 22px; }
 }
+
+/* Auth flow transitions: keep the split layout and animate its panels on navigation. */
+.auth-split .auth-form-panel,
+.auth-split .auth-promo-panel {
+  animation: auth-panel-enter .55s cubic-bezier(.22,.75,.25,1) both;
+  will-change: transform, opacity;
+}
+.auth-split .auth-promo-panel { animation-delay: .06s; }
+.auth-split.reverse .auth-promo-panel { animation-name: auth-panel-enter-left; }
+.auth-split.reverse .auth-form-panel { animation-name: auth-panel-enter-right; }
+@keyframes auth-panel-enter {
+  from { opacity: 0; transform: translateX(-34px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes auth-panel-enter-left {
+  from { opacity: 0; transform: translateX(-34px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes auth-panel-enter-right {
+  from { opacity: 0; transform: translateX(34px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-split .auth-form-panel,
+  .auth-split .auth-promo-panel { animation: none; }
+}

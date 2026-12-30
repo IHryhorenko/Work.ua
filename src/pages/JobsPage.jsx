@@ -1,351 +1,302 @@
 import { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import VacancyCard from '../components/VacancyCard';
-import { getVacancies } from '../services/vacancyService';
+import SiteHeader from '../components/SiteHeader';
+import Icon from '../components/candidate/Icon';
+import { getVacancies, getVacancyById } from '../services/vacancyService';
+import { HIDDEN, SAVED, readList, setInList } from '../services/vacancyLists';
+import './CandidateDashboardPage.css';
+import './JobsPage.css';
 
-export default function JobsPage() {
-  const [searchParams, setSearchParams] = useSearchParams();
+const currencies = { 0: 'zł', 1: '₴', 2: '$', 3: '€' };
+const employmentTypes = ['Повна зайнятість', 'Часткова зайнятість', 'Контракт', 'Стажування'];
+const workModes = ['В офісі', 'Віддалено', 'Гібридно'];
+const experienceLevels = ['Без досвіду', 'Junior', 'Middle', 'Senior', 'Lead'];
+const categories = [
+  'IT', 'Маркетинг', 'Продажі', 'Фінанси', 'Дизайн', 'Освіта', 'Медицина',
+  'Логістика', 'Будівництво', 'Сфера послуг', 'Інше',
+];
+const currencyNames = ['PLN', 'UAH', 'USD', 'EUR'];
 
-  const [search, setSearch] = useState(
-    searchParams.get('query') || ''
+const PAGE_SIZE = 10;
+
+function formatSalary({ salaryMin, salaryMax, currency }) {
+  const values = [salaryMin, salaryMax]
+    .filter((value) => value != null)
+    .map((value) => Number(value).toLocaleString('uk-UA'));
+  if (!values.length) return 'Зарплату не вказано';
+  return `${[...new Set(values)].join(' – ')} ${currencies[currency] ?? ''}`;
+}
+
+function VacancyDeckCard({ vacancy }) {
+  const [expanded, setExpanded] = useState(false);
+  const [full, setFull] = useState(null);
+
+  // у списку пошуку дані можуть бути неповними
+  useEffect(() => {
+    let active = true;
+    getVacancyById(vacancy.id)
+      .then((data) => active && setFull(data))
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [vacancy.id]);
+
+  const data = { ...vacancy, ...full };
+  const logo = data.companyLogoUrl || data.logoUrl;
+  const conditions = [
+    ['Місто', data.city],
+    ['Формат', workModes[data.workMode]],
+    ['Зайнятість', employmentTypes[data.employmentType]],
+    ['Досвід', experienceLevels[data.experienceLevel]],
+  ].filter(([, value]) => value);
+
+  return (
+    <article className="jobs-card">
+      <div className="jobs-logo">
+        {logo ? <img src={logo} alt="" /> : (data.companyName || data.title || '?').charAt(0).toUpperCase()}
+      </div>
+      <h1>{data.title}</h1>
+
+      <ul className="jobs-meta">
+        <li><Icon name="pin" /> {data.city || 'Місто не вказано'}</li>
+        <li><Icon name="company" /> {data.companyName}</li>
+        <li><Icon name="money" /> {formatSalary(data)}</li>
+      </ul>
+
+      <div className="jobs-body">
+        <p className={expanded ? '' : 'jobs-clamp'}>{data.description || 'Опис відсутній.'}</p>
+
+        {expanded && (
+          <>
+            {data.skills?.length > 0 && (
+              <>
+                <h2>Що ми очікуємо від тебе</h2>
+                <ul>{data.skills.map((skill) => <li key={skill}>{skill}</li>)}</ul>
+              </>
+            )}
+            {conditions.length > 0 && (
+              <>
+                <h2>Умови роботи</h2>
+                {conditions.map(([name, value]) => (
+                  <p key={name}><b>{name}:</b> {value}</p>
+                ))}
+              </>
+            )}
+            <Link className="jobs-apply" to={`/jobs/${data.id}`}>Відгукнутися</Link>
+          </>
+        )}
+      </div>
+
+      <button className="jobs-toggle" type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+        {expanded ? 'Згорнути' : 'Детальніше'}
+      </button>
+    </article>
   );
-  const [city, setCity] = useState(
-    searchParams.get('city') || ''
-  );
+}
 
-  const [category, setCategory] = useState('');
-  const [workMode, setWorkMode] = useState('');
-  const [employmentType, setEmploymentType] = useState('');
-  const [experienceLevel, setExperienceLevel] = useState('');
-  const [salaryFrom, setSalaryFrom] = useState('');
-  const [currency, setCurrency] = useState('');
-  const [skills, setSkills] = useState('');
-
-  const [sortBy, setSortBy] = useState('0');
-  const [desc, setDesc] = useState('true');
-
-  const [vacancies, setVacancies] = useState([]);
-  const [totalCount, setTotalCount] = useState(0);
-
+// Вакансії по одній
+function Deck({ params }) {
+  const [items, setItems] = useState([]);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-
-  const [loading, setLoading] = useState(true);
+  const [index, setIndex] = useState(0);
+  const [loadedPage, setLoadedPage] = useState(0);
   const [error, setError] = useState('');
+  const [retry, setRetry] = useState(0);
+  const [saved, setSaved] = useState(() => readList(SAVED));
+  const [hidden] = useState(() => readList(HIDDEN));
+  const [blocked, setBlocked] = useState([]);
 
-  // Синхронізація форми з URL
   useEffect(() => {
-    setSearch(searchParams.get('query') || '');
-    setCity(searchParams.get('city') || '');
-    setPage(1);
-  }, [searchParams]);
+    let active = true;
+    const query = new URLSearchParams(params);
+    const get = (name) => query.get(name) ?? '';
 
-  // Завантаження вакансій
-  useEffect(() => {
-    async function loadVacancies() {
-      setLoading(true);
+    async function load() {
       setError('');
-
       try {
         const data = await getVacancies({
-          search: searchParams.get('query') || '',
-          city: searchParams.get('city') || '',
-
-          category: searchParams.get('category') ?? '',
-          workMode: searchParams.get('workMode') ?? '',
-          employmentType: searchParams.get('employmentType') ?? '',
-          experienceLevel: searchParams.get('experienceLevel') ?? '',
-
-          salaryFrom: searchParams.get('salaryFrom') ?? '',
-          currency: searchParams.get('currency') ?? '',
-          skills: searchParams.get('skills') || '',
-
-          sortBy: searchParams.get('sortBy') ?? 0,
-          desc: searchParams.get('desc') !== 'false',
-
+          search: get('query'),
+          city: get('city'),
+          category: get('category'),
+          workMode: get('workMode'),
+          employmentType: get('employmentType'),
+          experienceLevel: get('experienceLevel'),
+          salaryFrom: get('salaryFrom'),
+          currency: get('currency'),
+          skills: get('skills'),
+          sortBy: query.get('sortBy') ?? 0,
+          desc: query.get('desc') !== 'false',
           page,
-          pageSize: 10,
+          pageSize: PAGE_SIZE,
         });
-
-        setVacancies(data?.items || []);
-        setTotalCount(data?.totalCount || 0);
+        if (!active) return;
+        setItems((current) => {
+          const known = new Set(current.map((item) => item.id));
+          return [...current, ...(data?.items || []).filter((item) => !known.has(item.id))];
+        });
         setTotalPages(data?.totalPages || 1);
+        setLoadedPage(page);
       } catch (err) {
-        setError(err.message);
-        setVacancies([]);
-        setTotalCount(0);
-        setTotalPages(1);
-      } finally {
-        setLoading(false);
+        if (active) setError(err.message || 'Не вдалося завантажити вакансії');
       }
     }
 
-    loadVacancies();
-  }, [searchParams, page]);
-
-  // Застосування фільтрів
-  const handleSearch = (e) => {
-    e.preventDefault();
-
-    const params = new URLSearchParams();
-
-    const filters = {
-      query: search.trim(),
-      city: city.trim(),
-      category,
-      workMode,
-      employmentType,
-      experienceLevel,
-      salaryFrom,
-      currency,
-      skills: skills.trim(),
-      sortBy,
-      desc,
+    load();
+    return () => {
+      active = false;
     };
+  }, [params, page, retry]);
 
-    Object.entries(filters).forEach(([key, value]) => {
-      if (value !== '') {
-        params.set(key, value);
-      }
-    });
+  const visible = items.filter(
+    (item) => !hidden.includes(String(item.id)) && !blocked.includes(String(item.id))
+  );
+  const vacancy = visible[index];
+  // наступна порція, коли поточні вакансії закінчились
+  const needMore = !vacancy && !error && loadedPage === page && page < totalPages;
+  if (needMore) setPage(page + 1);
+  const loading = loadedPage !== page && !error;
 
-    setPage(1);
-    setSearchParams(params);
-  };
+  if (!vacancy) {
+    return (
+      <div className="cd-nothing">
+        {loading || needMore ? (
+          <p>Завантаження вакансій...</p>
+        ) : error ? (
+          <>
+            <p role="alert">{error}</p>
+            <button className="cd-button" type="button" onClick={() => { setError(''); setRetry(retry + 1); }}>Спробувати ще</button>
+          </>
+        ) : (
+          <>
+            <h2>Тут поки що порожньо</h2>
+            <h3>{visible.length ? 'Ви переглянули всі вакансії.' : 'Вакансій не знайдено.'}</h3>
+            {visible.length > 0 && (
+              <button className="cd-button" type="button" onClick={() => setIndex(0)}>Переглянути ще раз</button>
+            )}
+          </>
+        )}
+      </div>
+    );
+  }
 
-  // Скидання фільтрів
-  const handleReset = () => {
-    setSearch('');
-    setCity('');
-    setCategory('');
-    setWorkMode('');
-    setEmploymentType('');
-    setExperienceLevel('');
-    setSalaryFrom('');
-    setCurrency('');
-    setSkills('');
-    setSortBy('0');
-    setDesc('true');
-
-    setPage(1);
-    setSearchParams({});
-  };
-
-  // Перехід між сторінками
-  const handlePageChange = (newPage) => {
-    setPage(newPage);
+  const id = String(vacancy.id);
+  const isSaved = saved.includes(id);
+  const next = () => {
+    setIndex(index + 1);
+    window.scrollTo({ top: 0 });
   };
 
   return (
-    <main className="page">
-      <h1>Пошук вакансій</h1>
+    <div className="jobs-deck">
+      <button className="jobs-round jobs-prev" type="button" aria-label="Попередня вакансія"
+        disabled={index === 0} onClick={() => setIndex(index - 1)}>
+        <Icon name="back" />
+      </button>
+      <button className="jobs-round jobs-star" type="button" aria-label="В обране" aria-pressed={isSaved}
+        onClick={() => setSaved(setInList(SAVED, id, !isSaved))}>
+        <Icon name="star" />
+      </button>
 
-      <p>
-        <Link to="/">На головну</Link>
-      </p>
+      <VacancyDeckCard key={id} vacancy={vacancy} />
 
-      <form onSubmit={handleSearch} className="filters">
+      <div className="jobs-actions">
+        <button className="jobs-like" type="button" aria-label="Подобається"
+          onClick={() => {
+            setSaved(setInList(SAVED, id, true));
+            next();
+          }}>
+          <Icon name="heart" size={28} />
+        </button>
+        <button className="jobs-dislike" type="button" aria-label="Не подобається" onClick={next}>
+          <Icon name="dislike" size={28} />
+        </button>
+      </div>
 
-        {/* Пошук за назвою та містом */}
-        <input
-          type="text"
-          placeholder="Посада або компанія"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
+      <button className="jobs-block" type="button"
+        onClick={() => {
+          setInList(HIDDEN, id, true);
+          setSaved(setInList(SAVED, id, false));
+          setBlocked([...blocked, id]);
+          window.scrollTo({ top: 0 });
+        }}>
+        Заблокувати анкету
+      </button>
+    </div>
+  );
+}
+
+const filterFields = [
+  ['category', 'Категорія', categories],
+  ['workMode', 'Формат роботи', workModes],
+  ['employmentType', 'Тип зайнятості', employmentTypes],
+  ['experienceLevel', 'Досвід', experienceLevels],
+  ['currency', 'Валюта', currencyNames],
+];
+
+function Filters({ params, onApply }) {
+  const [values, setValues] = useState(() => Object.fromEntries(new URLSearchParams(params)));
+  const set = (name) => (event) => setValues({ ...values, [name]: event.target.value });
+  const input = (name, label, type = 'text') => (
+    <input className="cd-input" type={type} aria-label={label} placeholder={label}
+      value={values[name] ?? ''} onChange={set(name)} />
+  );
+
+  return (
+    <form
+      className="jobs-filters"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onApply(Object.fromEntries(Object.entries(values).filter(([, value]) => value.trim() !== '')));
+      }}
+    >
+      {input('query', 'Посада або компанія')}
+      {input('city', 'Місто')}
+      {filterFields.map(([name, label, options]) => (
+        <select className="cd-input" key={name} aria-label={label} value={values[name] ?? ''} onChange={set(name)}>
+          <option value="">{label}</option>
+          {options.map((option, value) => <option key={option} value={value}>{option}</option>)}
+        </select>
+      ))}
+      {input('salaryFrom', 'Мінімальна зарплата', 'number')}
+      {input('skills', 'Навички через кому')}
+      <select className="cd-input" aria-label="Сортування"
+        value={`${values.sortBy ?? '0'}_${values.desc ?? 'true'}`}
+        onChange={(event) => {
+          const [sortBy, desc] = event.target.value.split('_');
+          setValues({ ...values, sortBy, desc });
+        }}>
+        <option value="0_true">Найновіші</option>
+        <option value="0_false">Найстаріші</option>
+        <option value="1_true">Зарплата за спаданням</option>
+        <option value="1_false">Зарплата за зростанням</option>
+      </select>
+      <button className="cd-button" type="submit">Знайти</button>
+      <button className="cd-button cd-button-ghost" type="button" onClick={() => onApply({})}>Скинути</button>
+    </form>
+  );
+}
+
+export default function JobsPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const params = searchParams.toString();
+
+  return (
+    <main className="candidate-dashboard cd-page">
+      <SiteHeader compact onSearch={() => setFiltersOpen((open) => !open)} />
+      {filtersOpen && (
+        <Filters
+          key={params}
+          params={params}
+          onApply={(values) => {
+            setSearchParams(values);
+            setFiltersOpen(false);
+          }}
         />
-
-        <input
-          type="text"
-          placeholder="Місто"
-          value={city}
-          onChange={(e) => setCity(e.target.value)}
-        />
-
-        {/* Категорія */}
-        <label>
-          Категорія
-          <select
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-          >
-            <option value="">Усі категорії</option>
-            <option value="0">IT</option>
-            <option value="1">Маркетинг</option>
-            <option value="2">Продажі</option>
-            <option value="3">Фінанси</option>
-            <option value="4">Дизайн</option>
-            <option value="5">Освіта</option>
-            <option value="6">Медицина</option>
-            <option value="7">Логістика</option>
-            <option value="8">Будівництво</option>
-            <option value="9">Сфера послуг</option>
-            <option value="10">Інше</option>
-          </select>
-        </label>
-
-        {/* Формат роботи */}
-        <label>
-          Формат роботи
-          <select
-            value={workMode}
-            onChange={(e) => setWorkMode(e.target.value)}
-          >
-            <option value="">Усі формати</option>
-            <option value="0">В офісі</option>
-            <option value="1">Віддалено</option>
-            <option value="2">Гібридно</option>
-          </select>
-        </label>
-
-        {/* Тип зайнятості */}
-        <label>
-          Тип зайнятості
-          <select
-            value={employmentType}
-            onChange={(e) => setEmploymentType(e.target.value)}
-          >
-            <option value="">Усі типи</option>
-            <option value="0">Повна зайнятість</option>
-            <option value="1">Часткова зайнятість</option>
-            <option value="2">Контракт</option>
-            <option value="3">Стажування</option>
-          </select>
-        </label>
-
-        {/* Досвід */}
-        <label>
-          Досвід роботи
-          <select
-            value={experienceLevel}
-            onChange={(e) => setExperienceLevel(e.target.value)}
-          >
-            <option value="">Будь-який досвід</option>
-            <option value="0">Без досвіду</option>
-            <option value="1">Junior</option>
-            <option value="2">Middle</option>
-            <option value="3">Senior</option>
-            <option value="4">Lead</option>
-          </select>
-        </label>
-
-        {/* Зарплата */}
-        <label>
-          Мінімальна зарплата
-          <input
-            type="number"
-            min="0"
-            placeholder="Наприклад, 1000"
-            value={salaryFrom}
-            onChange={(e) => setSalaryFrom(e.target.value)}
-          />
-        </label>
-
-        {/* Валюта */}
-        <label>
-          Валюта
-          <select
-            value={currency}
-            onChange={(e) => setCurrency(e.target.value)}
-          >
-            <option value="">Будь-яка валюта</option>
-            <option value="0">PLN</option>
-            <option value="1">UAH</option>
-            <option value="2">USD</option>
-            <option value="3">EUR</option>
-          </select>
-        </label>
-
-        {/* Навички */}
-        <label>
-          Навички
-          <input
-            type="text"
-            placeholder="React, JavaScript, SQL"
-            value={skills}
-            onChange={(e) => setSkills(e.target.value)}
-          />
-        </label>
-
-        {/* Сортування */}
-        <label>
-          Сортувати за
-          <select
-            value={`${sortBy}_${desc}`}
-            onChange={(e) => {
-              const [newSortBy, newDesc] = e.target.value.split('_');
-
-              setSortBy(newSortBy);
-              setDesc(newDesc);
-            }}
-          >
-            <option value="0_true">Найновіші</option>
-            <option value="0_false">Найстаріші</option>
-            <option value="1_true">Зарплата за спаданням</option>
-            <option value="1_false">Зарплата за зростанням</option>
-          </select>
-        </label>
-
-        <div>
-          <button type="submit">
-            Знайти
-          </button>
-
-          <button type="button" onClick={handleReset}>
-            Скинути фільтри
-          </button>
-        </div>
-      </form>
-
-      {/* Результати */}
-      {loading ? (
-        <p>Завантаження вакансій...</p>
-      ) : error ? (
-        <p style={{ color: 'red' }}>{error}</p>
-      ) : (
-        <>
-          <h2>
-            Знайдено вакансій: {totalCount}
-          </h2>
-
-          {vacancies.length > 0 ? (
-            <div className="vacancies-list">
-              {vacancies.map((vacancy) => (
-                <VacancyCard
-                  key={vacancy.id}
-                  vacancy={vacancy}
-                />
-              ))}
-            </div>
-          ) : (
-            <p>Вакансій не знайдено</p>
-          )}
-
-          {/* Пагінація */}
-          {totalPages > 1 && (
-            <div className="pagination">
-              <button
-                type="button"
-                onClick={() => handlePageChange(page - 1)}
-                disabled={page <= 1}
-              >
-                Попередня
-              </button>
-
-              <span>
-                Сторінка {page} з {totalPages}
-              </span>
-
-              <button
-                type="button"
-                onClick={() => handlePageChange(page + 1)}
-                disabled={page >= totalPages}
-              >
-                Наступна
-              </button>
-            </div>
-          )}
-        </>
       )}
+      <Deck key={params} params={params} />
     </main>
   );
 }

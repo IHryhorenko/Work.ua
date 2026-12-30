@@ -5,6 +5,7 @@ import {
   Route,
   Link,
   Navigate,
+  useLocation,
 } from 'react-router-dom';
 
 import { useEffect, useState } from 'react';
@@ -31,9 +32,7 @@ import JobsPage from './pages/JobsPage';
 import VacancyPage from './pages/VacancyPage';
 import CreateVacancyPage from './pages/CreateVacancyPage';
 
-import MyApplicationsPage from './pages/MyApplicationsPage';
 import EmployerReviewsPage from './pages/EmployerReviewsPage';
-import CandidateReviewsPage from './pages/CandidateReviewsPage';
 
 import AdminDashboardPage from './pages/admin/AdminDashboardPage';
 import AdminVacanciesPage from './pages/admin/AdminVacanciesPage';
@@ -43,6 +42,12 @@ import ProtectedRoute from './components/ProtectedRoute';
 import NotificationProvider from './components/NotificationProvider';
 
 import { getCurrentUser } from './services/authService';
+
+// старі адреси історії відгуків ведуть у кабінет
+function ReviewsRedirect() {
+  const { state } = useLocation();
+  return <Navigate to="/dashboard-candidate?tab=reviews" state={state} replace />;
+}
 
 function NotFoundPage() {
   return (
@@ -145,12 +150,12 @@ export default function App() {
 
             <Route
               path="/candidate/reviews"
-              element={<CandidateReviewsPage />}
+              element={<ReviewsRedirect />}
             />
 
             <Route
               path="/my-applications"
-              element={<MyApplicationsPage />}
+              element={<ReviewsRedirect />}
             />
 
             <Route
