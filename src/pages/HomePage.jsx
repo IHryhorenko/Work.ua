@@ -101,6 +101,12 @@ export default function HomePage() {
               </button>
             </div>
           </div>
+          <img
+          src="/Jelly_Master.webp"
+          alt=""
+          className="home-hero-art"
+          aria-hidden="true"
+          />
         </section>
 
         {/* Пошук */}
