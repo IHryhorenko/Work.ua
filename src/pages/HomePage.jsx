@@ -86,7 +86,7 @@ export default function HomePage() {
             <div className="home-hero-actions">
               <button
                 type="button"
-                className="home-btn home-btn-dark"
+                className="home-btn home-btn-dark home-btn-small"
                 onClick={goToJobs}
               >
                 Знайти роботу
@@ -94,7 +94,7 @@ export default function HomePage() {
 
               <button
                 type="button"
-                className="home-btn home-btn-outline"
+                className="home-btn home-btn-outline home-btn-small"
                 onClick={scrollToCompanies}
               >
                 Переглянути компанії
@@ -102,10 +102,10 @@ export default function HomePage() {
             </div>
           </div>
           <img
-          src="/Jelly_Master.webp"
-          alt=""
-          className="home-hero-art"
-          aria-hidden="true"
+            src="/Jelly_Master.webp"
+            alt=""
+            className="home-hero-art"
+            aria-hidden="true"
           />
         </section>
 
