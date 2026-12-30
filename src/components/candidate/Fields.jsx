@@ -24,7 +24,7 @@ export function Select({ label, value, onChange, options, required }) {
     >
       <option value="">{required ? `${label}*` : label}</option>
       {options.map((option) => (
-        <option key={option}>{option}</option>
+        <option key={option} value={option}>{option}</option>
       ))}
     </select>
   );

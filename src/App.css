@@ -804,7 +804,7 @@
     background: transparent;
     box-shadow: none;
   }
-  .main-nav > button:nth-child(3), .language-picker { display: none; }
+  .main-nav > button:nth-child(3) { display: none; }
   .main-nav > button, .language-trigger { font-size: 12px; }
   .auth-split, .auth-split.reverse { display: flex; flex-direction: column; direction: ltr; }
   .auth-panel { min-height: auto; padding: 48px 24px; }

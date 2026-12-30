@@ -1,3 +1,4 @@
+import { translate } from '../i18n/translate';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { logout } from '../services/authService';
@@ -54,7 +55,7 @@ function ViewsList({ views }) {
       <h2>{view.company}</h2>
       <p>
         {view.size && <span><Icon name="people" size={15} /> {view.size}</span>}
-        {view.since && <span><Icon name="calendar" size={15} /> з {view.since} року на ринку</span>}
+        {view.since && <span><Icon name="calendar" size={15} /> {`з ${view.since} року на ринку`}</span>}
       </p>
     </article>
   ));
@@ -142,7 +143,7 @@ export default function CandidateDashboardPage() {
   }
 
   function handleDelete(id) {
-    if (!window.confirm('Ви дійсно хочете видалити анкету?')) return;
+    if (!window.confirm(translate('Ви дійсно хочете видалити анкету?'))) return;
     storeResumes(resumes.filter((item) => item.id !== id));
     setSearchParams({});
   }
@@ -234,7 +235,7 @@ export default function CandidateDashboardPage() {
 
   async function handleCvDelete() {
     const confirmed = window.confirm(
-      'Ви дійсно хочете видалити резюме?'
+      translate('Ви дійсно хочете видалити резюме?')
     );
 
     if (!confirmed) return;

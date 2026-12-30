@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Brand from './Brand';
+import { getLanguage, setLanguage } from '../i18n/translate';
 import { getCurrentUser } from '../services/authService';
 
 const icon = (children) => (
@@ -12,9 +13,21 @@ const icon = (children) => (
 );
 
 // compact — вигляд шапки як у макеті особистого кабінету (лише іконки)
+const LANGUAGES = { uk: 'Українська', en: 'English' };
+
 export default function SiteHeader({ compact = false, onSearch }) {
   const navigate = useNavigate();
   const [languageOpen, setLanguageOpen] = useState(false);
+
+  const [language, setCurrentLanguage] = useState(getLanguage);
+  // вибрана мова завжди зверху, інша — під нею
+  const languageOrder = language === 'en' ? ['en', 'uk'] : ['uk', 'en'];
+
+  function chooseLanguage(code) {
+    setLanguage(code);
+    setCurrentLanguage(code);
+    setLanguageOpen(false);
+  }
 
   async function handleProfileClick() {
     try {
@@ -83,31 +96,23 @@ export default function SiteHeader({ compact = false, onSearch }) {
           Зв’язатися з нами
           </button>
 
-        <div className="language-picker">
+        <div className="language-picker" data-no-translate>
           <button
             type="button"
             className="language-trigger"
             onClick={() => setLanguageOpen((value) => !value)}
             aria-expanded={languageOpen}
           >
-            Українська <span className="chevron">⌄</span>
+            {LANGUAGES[language]} <span className="chevron">⌄</span>
           </button>
 
           {languageOpen && (
             <div className="language-menu">
-              <button
-                type="button"
-                onClick={() => setLanguageOpen(false)}
-              >
-                Українська
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setLanguageOpen(false)}
-              >
-                English
-              </button>
+              {languageOrder.map((code) => (
+                <button key={code} type="button" onClick={() => chooseLanguage(code)}>
+                  {LANGUAGES[code]}
+                </button>
+              ))}
             </div>
           )}
         </div>
