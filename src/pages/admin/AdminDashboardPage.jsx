@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { logout } from '../../services/authService';
 
 import {
   getAdminStats,
@@ -191,10 +192,10 @@ export default function AdminDashboardPage() {
     };
   }, []);
 
-  function handleLogout() {
-    localStorage.removeItem('token');
-    navigate('/login');
-  }
+  async function handleLogout() {
+  await logout();
+  navigate('/login');
+}
 
   if (loading) {
     return (

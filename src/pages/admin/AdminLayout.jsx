@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { logout } from '../../services/authService';
 
 import SiteHeader from '../../components/SiteHeader';
 import { getCurrentUser } from '../../services/authService';
@@ -39,11 +40,10 @@ export default function AdminLayout({
     };
   }, []);
 
-  /* Замініть на вашу реальну логіку виходу (очищення токена тощо) */
-  function handleLogout() {
-    localStorage.removeItem('token');
-    navigate('/login');
-  }
+  async function handleLogout() {
+  await logout();
+  navigate('/login');
+}
 
   return (
     <main className="al-page">
