@@ -1666,7 +1666,8 @@ html { scroll-behavior: smooth; }
 .auth-register .auth-form > input:focus { border-color: #8fbd1e; }
 .auth-register .primary-pill { margin-top: 30px; background: #e8f5cc; border-color: #819476; }
 .role-option { padding: 70px 20px; border-radius: 50%; transition: background .3s ease; }
-.role-option:hover { background: radial-gradient(closest-side, rgba(196, 232, 120, .55), transparent); }
+.role-option:first-child:hover { background: radial-gradient(closest-side, rgba(196, 232, 120, .55), transparent); } 
+.role-option:last-child:hover  { background: radial-gradient(closest-side, rgba(170, 214, 245, .55), transparent); }
 .role-options .role-option { margin: 0; }
 .auth-register .jellyjob-brand { filter: brightness(.3); }
 .auth-register .register-form.employer-register { gap: 12px; }
