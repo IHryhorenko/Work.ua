@@ -29,6 +29,31 @@ Google OAuth не описаний у поточному API|Google OAuth is not
 JellyJob — головна|JellyJob — home
 Головна навігація|Main navigation
 Головна|Home
+Шукаєте людей у команду?|Hiring for your team?
+Розкажіть, хто ви та яку фірму представляєте. Інші фірми можна додати пізніше в кабінеті.|Tell us who you are and which company you represent. You can add more companies later in your dashboard.
+Контактна особа та перша фірма|Contact person and first company
+Заповніть ім’я, прізвище та назву компанії.|Enter your first name, last name and company name.
+Мої фірми|My companies
+Додати фірму|Add company
+Додайте фірму, щоб створювати вакансії від її імені.|Add a company to post jobs on its behalf.
+Мої вакансії|My jobs
+Опублікувати|Publish
+Редагування вакансії|Edit job
+До кабінету|Back to dashboard
+Фірма:|Company:
+Оберіть фірму|Choose a company
+Спочатку додайте фірму в кабінеті|First add a company in your dashboard
+Вакансію збережено, але сервер залишив назву фірми з акаунту.|Job saved, but the server kept the company name from your account.
+Вакансії|Jobs
+Роботодавці|Employers
+Давно не бачились!|Long time no see!
+Скучили?|Missed us?
+Заходь у свій акаунт, повертайся до пошуку|Log in to your account, get back to exploring
+цікавих вакансій та не пропускай нові|interesting jobs and don't miss new
+можливості!|opportunities!
+Приєднуйся до JellyJob!|Join JellyJob!
+Вхід через Facebook недоступний|Facebook sign-in is unavailable
+Login повинен містити щонайменше 2 символи.|Login must be at least 2 characters.
 Знайти роботу|Find a job
 Про нас|About us
 Зв’язатися з нами|Contact us

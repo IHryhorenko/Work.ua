@@ -1649,3 +1649,28 @@ html { scroll-behavior: smooth; }
   .auth-split .auth-form-panel,
   .auth-split .auth-promo-panel { animation: none; }
 }
+
+/* Реєстрація та вибір ролі за макетом */
+.auth-page > .site-header { position: absolute; top: 0; left: 0; right: 0; z-index: 10; background: transparent; border: 0; box-shadow: none; backdrop-filter: none; }
+.auth-register .auth-split { min-height: 100vh; }
+.auth-register .auth-form-panel { align-items: center; }
+.auth-register .auth-promo-panel { background: linear-gradient(35deg, #aee23c 0%, #cdf08a 45%, #e8fdd6 85%); }
+.auth-register .register-wrap { width: min(100%, 390px); padding-bottom: 0; }
+.auth-register .auth-subtitle { color: #28452d; }
+.auth-register .register-social { margin: 16px 0 40px; }
+.auth-register .social-button:disabled { cursor: default; transform: none; }
+.auth-register .register-form { gap: 24px; }
+.auth-register .auth-form > input {
+  height: 40px; padding: 0 16px; border: 1px solid #82927c; border-radius: 12px; background: transparent;
+}
+.auth-register .auth-form > input:focus { border-color: #8fbd1e; }
+.auth-register .primary-pill { margin-top: 30px; background: #e8f5cc; border-color: #819476; }
+.role-option { padding: 70px 20px; border-radius: 50%; transition: background .3s ease; }
+.role-option:hover { background: radial-gradient(closest-side, rgba(196, 232, 120, .55), transparent); }
+.role-options .role-option { margin: 0; }
+.auth-register .jellyjob-brand { filter: brightness(.3); }
+.auth-register .register-form.employer-register { gap: 12px; }
+.auth-register .employer-register .primary-pill { margin-top: 14px; }
+.employer-back { align-self: center; }
+.auth-register .employer-register { margin-top: 20px; }
+.auth-register .employer-register .employer-back { align-self: center; border: 0; background: none; font-weight: 700; cursor: pointer; }

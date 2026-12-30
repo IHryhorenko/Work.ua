@@ -15,7 +15,7 @@ const icon = (children) => (
 // compact — вигляд шапки як у макеті особистого кабінету (лише іконки)
 const LANGUAGES = { uk: 'Українська', en: 'English' };
 
-export default function SiteHeader({ compact = false, onSearch }) {
+export default function SiteHeader({ compact = false, guest = false, onSearch }) {
   const navigate = useNavigate();
   const [languageOpen, setLanguageOpen] = useState(false);
 
@@ -80,6 +80,20 @@ export default function SiteHeader({ compact = false, onSearch }) {
       </button>
 
       <nav className="main-nav" aria-label="Головна навігація">
+        {guest ? (
+          <>
+            <button type="button" onClick={() => navigate('/jobs')}>
+              Вакансії
+            </button>
+            <button type="button" onClick={() => navigate('/about')}>
+              Роботодавці
+            </button>
+            <button type="button" onClick={() => navigate('/about')}>
+              Про нас
+            </button>
+          </>
+        ) : (
+          <>
         <button type="button" onClick={() => navigate('/home')}>
           Головна
         </button>
@@ -95,6 +109,8 @@ export default function SiteHeader({ compact = false, onSearch }) {
         <button type="button" onClick={scrollToBottom}>
           Зв’язатися з нами
           </button>
+          </>
+        )}
 
         <div className="language-picker" data-no-translate>
           <button
@@ -124,7 +140,7 @@ export default function SiteHeader({ compact = false, onSearch }) {
         )}
       </nav>
 
-      <div className="header-actions">
+      {!guest && (<div className="header-actions">
         <button
           type="button"
           aria-label="Обране"
@@ -154,7 +170,7 @@ export default function SiteHeader({ compact = false, onSearch }) {
             </>
           )}
         </button>
-      </div>
+      </div>)}
     </header>
   );
 }

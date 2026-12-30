@@ -12,7 +12,7 @@ export default function ResumeWizard({ profile, onSubmit, onCancel }) {
   const [error, setError] = useState('');
   const [hasExperience, setHasExperience] = useState(true);
   const [main, setMain] = useState(() => ({
-    firstName: profile.firstName, lastName: profile.lastName, position: '', city: '',
+    firstName: profile.firstName, lastName: profile.lastName === profile.firstName ? '' : profile.lastName, position: '', city: '',
     phone: profile.phone, salary: '', currency: '₴', birth: splitDate(profile.dateOfBirth),
   }));
   const [job, setJob] = useState({
